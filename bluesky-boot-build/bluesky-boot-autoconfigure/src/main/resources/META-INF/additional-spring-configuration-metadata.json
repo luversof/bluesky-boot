@@ -15,7 +15,15 @@
 			"name": "bluesky-boot.datasource.use-lazy-load-routing-data-source",
 			"type": "java.lang.Boolean",
 			"deprecation": {
-				"replacement": "bluesky-boot.datasource.lazy-load-routing.enabled",
+				"reason": "Removed. Define a routingDataSource bean that looks up connections with ConnectionInfoUtil.",
+				"level": "error"
+			}
+		},
+		{
+			"name": "bluesky-boot.datasource.lazy-load-routing.enabled",
+			"type": "java.lang.Boolean",
+			"deprecation": {
+				"reason": "Removed. Define a routingDataSource bean that looks up connections with ConnectionInfoUtil.",
 				"level": "error"
 			}
 		},

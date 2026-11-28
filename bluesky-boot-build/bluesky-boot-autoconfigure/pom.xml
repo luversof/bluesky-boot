@@ -24,6 +24,12 @@
 			<groupId>io.github.luversof</groupId>
 			<artifactId>bluesky-boot</artifactId>
 		</dependency>
+		<!-- TextEncryptAutoConfiguration 용. 예전에는 connectioninfo 의존을 통해 간접으로 받았다 -->
+		<dependency>
+			<groupId>io.github.luversof</groupId>
+			<artifactId>bluesky-boot-crypto</artifactId>
+			<optional>true</optional>
+		</dependency>
 		
 		<!-- (s) bluesky boot devcheck -->
 		<dependency>
@@ -33,18 +39,6 @@
 		</dependency>
 		<!-- (e) bluesky boot devcheck -->
 		
-		<!-- (s) bluesky boot connectioninfo -->
-		<dependency>
-			<groupId>io.github.luversof</groupId>
-			<artifactId>bluesky-boot-autoconfigure-connectioninfo-jdbc</artifactId>
-			<optional>true</optional>
-		</dependency>
-		<dependency>
-			<groupId>io.github.luversof</groupId>
-			<artifactId>bluesky-boot-autoconfigure-connectioninfo-mongodb</artifactId>
-			<optional>true</optional>
-		</dependency>
-		<!-- (e) bluesky boot connectioninfo -->
 
 		<!-- (s) test -->
 		<dependency>
