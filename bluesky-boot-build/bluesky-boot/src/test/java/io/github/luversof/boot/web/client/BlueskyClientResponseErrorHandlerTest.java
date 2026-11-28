@@ -52,4 +52,21 @@ class BlueskyClientResponseErrorHandlerTest {
     assertThatThrownBy(() -> handle("{\"result\":{\"errorCode\":\"E1\"}}", HttpStatus.BAD_REQUEST))
         .isInstanceOf(BlueskyException.class);
   }
+
+  /** api 의 5xx 가 호출한 쪽에서 4xx(사용자 잘못)로 바뀌면 안 된다. */
+  @Test
+  void blueskyResultKeepsServerErrorStatus() {
+    assertThatThrownBy(
+            () -> handle("{\"result\":{\"errorCode\":\"E1\"}}", HttpStatus.SERVICE_UNAVAILABLE))
+        .isInstanceOfSatisfying(
+            BlueskyException.class, e -> assertThat(e.getStatus()).isEqualTo(503));
+    assertThatThrownBy(
+            () -> handle("{\"result\":[{\"errorCode\":\"E1\"}]}", HttpStatus.INTERNAL_SERVER_ERROR))
+        .isInstanceOfSatisfying(
+            BlueskyException.class,
+            e -> {
+              assertThat(e.getStatus()).isEqualTo(500);
+              assertThat(e.getErrorMessageList()).hasSize(1);
+            });
+  }
 }

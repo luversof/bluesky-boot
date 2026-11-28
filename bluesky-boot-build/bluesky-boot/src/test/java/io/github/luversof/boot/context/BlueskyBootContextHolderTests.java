@@ -3,7 +3,6 @@ package io.github.luversof.boot.context;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.context.ConfigurationWarningsApplicationContextInitializer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -32,15 +31,6 @@ class BlueskyBootContextHolderTests {
 
   @Test
   void getBlueskyContext() {
-    load();
-    var blueskyContext = BlueskyContextHolder.getContext();
-    assertThat(blueskyContext).isNotNull();
-  }
-
-  @Test
-  @Disabled("ContextHolder 테스트는 전체 테스트 수행 시 code coverage 처리가 되지 않음")
-  void getBlueskyContext2() {
-    System.setProperty(BlueskyContextHolder.SYSTEM_PROPERTY, BlueskyContextHolder.MODE_GLOBAL);
     load();
     var blueskyContext = BlueskyContextHolder.getContext();
     assertThat(blueskyContext).isNotNull();

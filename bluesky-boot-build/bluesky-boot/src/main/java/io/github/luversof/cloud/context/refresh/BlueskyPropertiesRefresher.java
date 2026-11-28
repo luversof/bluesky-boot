@@ -4,13 +4,13 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.springframework.beans.BeanUtils;
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
 import org.springframework.cloud.context.config.ContextRefreshedWithApplicationEvent;
 import org.springframework.cloud.context.refresh.ConfigDataContextRefresher;
 import org.springframework.cloud.context.scope.refresh.RefreshScope;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.util.ReflectionUtils;
 import org.springframework.util.SerializationUtils;
 
 import io.github.luversof.boot.context.BlueskyBootContextHolder;
@@ -82,11 +82,12 @@ public class BlueskyPropertiesRefresher
   }
 
   public Set<String> refresh() {
-    // 최초 properties 설정 복원
+    // 최초 properties 설정 복원. getter/setter 가 아니라 필드로 복사한다 - setModuleInfo(String) 처럼 타입이 다른 setter 는
+    // BeanUtils.copyProperties 가 건너뛰어, 설정에서 지운 값이 refresh 뒤에도 남았다
     BlueskyBootContextHolder.getContext()
         .getInitialBlueskyRefreshPropertiesMap()
         .forEach((key, value) ->
-            BeanUtils.copyProperties(
+            ReflectionUtils.shallowCopyFieldState(
                 SerializationUtils.clone(value),
                 context.getBean(key, BlueskyRefreshProperties.class)));
     var keys = this.configDataContextRefresher.refresh();

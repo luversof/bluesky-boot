@@ -15,6 +15,7 @@ import org.springframework.web.client.RestClientResponseException;
 
 import io.github.luversof.boot.exception.BlueskyErrorMessage;
 import io.github.luversof.boot.exception.BlueskyException;
+import io.github.luversof.boot.exception.ErrorMessage;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -50,12 +51,13 @@ public class BlueskyClientResponseErrorHandler implements RestClient.ResponseSpe
           StandardCharsets.UTF_8);
     }
 
+    var status = response.getStatusCode().value();
     if (result instanceof List) {
       var errorMessages = jsonMapper.convertValue(result, BlueskyErrorMessage[].class);
-      throw new BlueskyException(Arrays.asList(errorMessages));
+      throw new BlueskyException(Arrays.<ErrorMessage>asList(errorMessages), status);
     } else {
       var errorMessage = jsonMapper.convertValue(result, BlueskyErrorMessage.class);
-      throw new BlueskyException(errorMessage);
+      throw new BlueskyException(errorMessage, status);
     }
   }
 

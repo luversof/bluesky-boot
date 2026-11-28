@@ -7,14 +7,12 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.ResolvableType;
-import org.springframework.util.Assert;
-import org.springframework.util.ReflectionUtils;
-import org.springframework.util.StringUtils;
 
 import io.github.luversof.boot.core.BlueskyGroupProperties;
 import io.github.luversof.boot.core.BlueskyModuleProperties;
@@ -29,70 +27,12 @@ public final class BlueskyContextHolder {
 
   private BlueskyContextHolder() {}
 
-  public static final String MODE_THREADLOCAL = "MODE_THREADLOCAL";
-
-  public static final String MODE_INHERITABLETHREADLOCAL = "MODE_INHERITABLETHREADLOCAL";
-
-  public static final String MODE_GLOBAL = "MODE_GLOBAL";
-
-  private static final String MODE_PRE_INITIALIZED = "MODE_PRE_INITIALIZED";
-
-  public static final String SYSTEM_PROPERTY = "bluesky.context.strategy";
-
-  private static String strategyName = System.getProperty(SYSTEM_PROPERTY);
-
-  private static BlueskyContextHolderStrategy strategy;
-
-  private static int initializeCount = 0;
-
-  static {
-    initialize();
-  }
-
-  private static void initialize() {
-    initializeStrategy();
-    initializeCount++;
-  }
-
-  private static void initializeStrategy() {
-    if (MODE_PRE_INITIALIZED.equals(strategyName)) {
-      Assert.state(
-          strategy != null,
-          "When using "
-              + MODE_PRE_INITIALIZED
-              + ", setContextHolderStrategy must be called with the fully constructed strategy");
-      return;
-    }
-    if (!StringUtils.hasText(strategyName)) {
-      // Set default
-      strategyName = MODE_THREADLOCAL;
-    }
-
-    if (strategyName.equals(MODE_THREADLOCAL)) {
-      strategy = new ThreadLocalBlueskyContextHolderStrategy();
-      return;
-    }
-    if (strategyName.equals(MODE_INHERITABLETHREADLOCAL)) {
-      strategy = new InheritableThreadLocalBlueskyContextHolderStrategy();
-      return;
-    }
-    if (strategyName.equals(MODE_GLOBAL)) {
-      strategy = new GlobalBlueskyContextHolderStrategy();
-      return;
-    }
-    // Try to load a custom strategy
-    try {
-      var clazz = Class.forName(strategyName);
-      var customStrategy = clazz.getConstructor();
-      strategy = (BlueskyContextHolderStrategy) customStrategy.newInstance();
-    } catch (Exception ex) {
-      ReflectionUtils.handleReflectionException(ex);
-    }
-  }
+  private static final BlueskyContextHolderStrategy STRATEGY =
+      new ThreadLocalBlueskyContextHolderStrategy();
 
   /** clear context */
   public static void clearContext() {
-    strategy.clearContext();
+    STRATEGY.clearContext();
   }
 
   /**
@@ -101,16 +41,7 @@ public final class BlueskyContextHolder {
    * @return BlueskyContext
    */
   public static BlueskyContext getContext() {
-    return strategy.getContext();
-  }
-
-  /**
-   * get initializeCount
-   *
-   * @return initializeCount
-   */
-  public static int getInitializeCount() {
-    return initializeCount;
+    return STRATEGY.getContext();
   }
 
   /**
@@ -119,7 +50,7 @@ public final class BlueskyContextHolder {
    * @param context BlueskyContext
    */
   public static void setContext(BlueskyContext context) {
-    strategy.setContext(context);
+    STRATEGY.setContext(context);
   }
 
   /**
@@ -131,18 +62,9 @@ public final class BlueskyContextHolder {
     setContext(() -> moduleName);
   }
 
-  /** Delegates the creation of a new, empty context to the configured strategy. */
+  /** Delegates the creation of a new, empty context to the thread-local strategy. */
   public static BlueskyContext createEmptyContext() {
-    return strategy.createEmptyContext();
-  }
-
-  @Override
-  public String toString() {
-    return "BlueskyContextHolder[strategy='"
-        + strategy.getClass().getSimpleName()
-        + "'; initializeCount="
-        + initializeCount
-        + "]";
+    return STRATEGY.createEmptyContext();
   }
 
   /**
@@ -297,45 +219,60 @@ public final class BlueskyContextHolder {
     return ordered;
   }
 
+  /** 기억할 수 없는 타입(싱글톤이 아닌 bean 등)이면 순서 없이 이름 목록을 그대로 쓴다. */
+  private static List<String> beanNames(
+      ApplicationContext applicationContext, ResolvableType type) {
+    var names = orderedBeanNames(applicationContext, type);
+    return names != null ? names : List.of(applicationContext.getBeanNamesForType(type));
+  }
+
+  /**
+   * 이름 목록에서 bean 하나를 고른다. parent bean 이름이 없으면 첫 번째, 있으면 parent 가 그 bean 인 것. 없으면 null.
+   *
+   * @param <B> module 또는 group properties 타입
+   */
   @SuppressWarnings("unchecked")
-  private static <T extends BlueskyProperties, U extends BlueskyModuleProperties<T>>
-      U getModuleProperties(Class<T> blueskyPropertiesClass, String blueskyPropertiesBeanName) {
-    var moduleResolvableType =
-        ResolvableType.forClassWithGenerics(BlueskyModuleProperties.class, blueskyPropertiesClass);
-    var applicationContext = ApplicationContextUtil.getApplicationContext();
-
-    List<String> names = orderedBeanNames(applicationContext, moduleResolvableType);
-    if (names != null) {
-      if (names.isEmpty()) {
-        return null;
-      }
-      if (blueskyPropertiesBeanName == null) {
-        return (U) applicationContext.getBean(names.get(0));
-      }
-      var parent = applicationContext.getBean(blueskyPropertiesBeanName, blueskyPropertiesClass);
-      for (String name : names) {
-        U candidate = (U) applicationContext.getBean(name);
-        if (candidate.getParent() == parent) {
-          return candidate;
-        }
-      }
-      throw new BlueskyException("NOT EXIST TARGET BLUESKY MODULE PROPERTIES");
-    }
-
-    String[] moduleBeanNamesForType = applicationContext.getBeanNamesForType(moduleResolvableType);
-    if (moduleBeanNamesForType.length == 0) {
-      return null;
-    }
-
-    ObjectProvider<U> moduleBeanProvider = applicationContext.getBeanProvider(moduleResolvableType);
+  private static <B> B pick(
+      ApplicationContext applicationContext,
+      List<String> names,
+      Class<? extends BlueskyProperties> blueskyPropertiesClass,
+      String blueskyPropertiesBeanName,
+      Function<B, Object> parentOf) {
     if (blueskyPropertiesBeanName == null) {
-      return moduleBeanProvider.orderedStream().toList().get(0);
+      return (B) applicationContext.getBean(names.get(0));
     }
     var parent = applicationContext.getBean(blueskyPropertiesBeanName, blueskyPropertiesClass);
-    return moduleBeanProvider.stream()
-        .filter(x -> x.getParent() == parent)
-        .findFirst()
-        .orElseThrow(() -> new BlueskyException("NOT EXIST TARGET BLUESKY MODULE PROPERTIES"));
+    for (String name : names) {
+      var candidate = (B) applicationContext.getBean(name);
+      if (parentOf.apply(candidate) == parent) {
+        return candidate;
+      }
+    }
+    return null;
+  }
+
+  private static <T extends BlueskyProperties, U extends BlueskyModuleProperties<T>>
+      U getModuleProperties(Class<T> blueskyPropertiesClass, String blueskyPropertiesBeanName) {
+    var applicationContext = ApplicationContextUtil.getApplicationContext();
+    var names =
+        beanNames(
+            applicationContext,
+            ResolvableType.forClassWithGenerics(
+                BlueskyModuleProperties.class, blueskyPropertiesClass));
+    if (names.isEmpty()) {
+      return null;
+    }
+    U moduleProperties =
+        pick(
+            applicationContext,
+            names,
+            blueskyPropertiesClass,
+            blueskyPropertiesBeanName,
+            BlueskyModuleProperties::getParent);
+    if (moduleProperties == null) {
+      throw new BlueskyException("NOT EXIST TARGET BLUESKY MODULE PROPERTIES");
+    }
+    return moduleProperties;
   }
 
   private static <T extends BlueskyProperties, U extends BlueskyModuleProperties<T>>
@@ -351,47 +288,21 @@ public final class BlueskyContextHolder {
 
   public static <T extends BlueskyProperties> BlueskyGroupProperties<T> getGroupProperties(
       Class<T> blueskyPropertiesClass, String blueskyPropertiesBeanName) {
-    var groupResolvableType =
-        ResolvableType.forClassWithGenerics(BlueskyGroupProperties.class, blueskyPropertiesClass);
     var applicationContext = ApplicationContextUtil.getApplicationContext();
-
-    List<String> names = orderedBeanNames(applicationContext, groupResolvableType);
-    if (names != null) {
-      if (names.isEmpty()) {
-        return null;
-      }
-      if (blueskyPropertiesBeanName == null) {
-        @SuppressWarnings("unchecked")
-        var first = (BlueskyGroupProperties<T>) applicationContext.getBean(names.get(0));
-        return first;
-      }
-      var parent = applicationContext.getBean(blueskyPropertiesBeanName, blueskyPropertiesClass);
-      for (String name : names) {
-        @SuppressWarnings("unchecked")
-        var candidate = (BlueskyGroupProperties<T>) applicationContext.getBean(name);
-        if (candidate.getParent() == parent) {
-          return candidate;
-        }
-      }
+    var names =
+        beanNames(
+            applicationContext,
+            ResolvableType.forClassWithGenerics(
+                BlueskyGroupProperties.class, blueskyPropertiesClass));
+    if (names.isEmpty()) {
       return null;
     }
-
-    String[] groupBeanNamesForType = applicationContext.getBeanNamesForType(groupResolvableType);
-    if (groupBeanNamesForType.length == 0) {
-      return null;
-    }
-
-    ObjectProvider<BlueskyGroupProperties<T>> groupBeanProvider =
-        applicationContext.getBeanProvider(groupResolvableType);
-
-    if (blueskyPropertiesBeanName == null) {
-      return groupBeanProvider.orderedStream().toList().get(0);
-    }
-    var parent = applicationContext.getBean(blueskyPropertiesBeanName, blueskyPropertiesClass);
-    return groupBeanProvider.stream()
-        .filter(x -> x.getParent() == parent)
-        .findFirst()
-        .orElseGet(() -> null);
+    return pick(
+        applicationContext,
+        names,
+        blueskyPropertiesClass,
+        blueskyPropertiesBeanName,
+        BlueskyGroupProperties<T>::getParent);
   }
 
   /**

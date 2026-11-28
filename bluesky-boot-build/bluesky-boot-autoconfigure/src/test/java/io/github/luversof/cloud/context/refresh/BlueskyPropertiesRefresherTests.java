@@ -20,6 +20,7 @@ import io.github.luversof.boot.autoconfigure.core.CoreAutoConfiguration;
 import io.github.luversof.boot.autoconfigure.uuid.UuidGeneratorAutoConfiguration;
 import io.github.luversof.boot.context.BlueskyBootContextHolder;
 import io.github.luversof.boot.core.CoreModuleProperties;
+import io.github.luversof.boot.core.CoreProperties;
 import io.github.luversof.boot.uuid.UuidGeneratorGroupProperties;
 import io.github.luversof.boot.uuid.UuidGeneratorModuleProperties;
 import io.github.luversof.boot.uuid.UuidGeneratorProperties.UuidVersion;
@@ -96,6 +97,26 @@ class BlueskyPropertiesRefresherTests {
         softly.assertThat(groups.getGroups().get("g1").getVersion()).isEqualTo(UuidVersion.V6);
         softly.assertThat(modules.getModules().get("alpha").getVersion()).isEqualTo(UuidVersion.V6);
       });
+    }
+  }
+
+  /** 시작 때 없던 값을 넣었다가 다시 빼면 refresh 뒤에 사라져야 한다(타입이 다른 setter 를 가진 module-info 포함). */
+  @Test
+  void removedModuleInfoIsClearedAfterRefresh() {
+    try (var context = run()) {
+      var coreProperties = context.getBean(CoreProperties.class);
+      var refresher = context.getBean(BlueskyPropertiesRefresher.class);
+      assertThat(coreProperties.getModuleInfo()).isNull();
+
+      config.put(
+          "bluesky-boot.core.module-info",
+          "T(io.github.luversof.boot.autoconfigure.core.constant.TestModuleInfo).TEST");
+      refresher.refresh();
+      assertThat(coreProperties.getModuleInfo()).isNotNull();
+
+      config.remove("bluesky-boot.core.module-info");
+      refresher.refresh();
+      assertThat(coreProperties.getModuleInfo()).isNull();
     }
   }
 

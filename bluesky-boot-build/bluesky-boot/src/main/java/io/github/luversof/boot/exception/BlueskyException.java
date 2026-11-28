@@ -146,27 +146,41 @@ public class BlueskyException extends RuntimeException {
     this(errorCode.getClass().getSimpleName() + "." + errorCode.name(), status);
   }
 
-  public BlueskyException(ErrorMessage errorMessage, Object[] errorMessageArgs) {
+  private BlueskyException(
+      ErrorMessage errorMessage,
+      List<ErrorMessage> errorMessageList,
+      int status,
+      Object[] errorMessageArgs) {
     this.errorCode = "API_EXCEPTION";
-    this.status = DEFAULT_STATUS;
+    this.status = status;
     this.errorMessageArgs = errorMessageArgs;
     this.errorMessage = errorMessage;
-    this.errorMessageList = null;
+    this.errorMessageList = errorMessageList;
+  }
+
+  public BlueskyException(ErrorMessage errorMessage, Object[] errorMessageArgs) {
+    this(errorMessage, null, DEFAULT_STATUS, errorMessageArgs);
   }
 
   public BlueskyException(ErrorMessage errorMessage) {
     this(errorMessage, (Object[]) null);
   }
 
+  /** api 호출 오류: 받은 응답의 상태 코드를 그대로 둔다(5xx 가 4xx 로 바뀌지 않게). */
+  public BlueskyException(ErrorMessage errorMessage, int status) {
+    this(errorMessage, null, status, null);
+  }
+
   public BlueskyException(List<ErrorMessage> errorMessageList, Object[] errorMessageArgs) {
-    this.errorCode = "API_EXCEPTION";
-    this.status = DEFAULT_STATUS;
-    this.errorMessageArgs = errorMessageArgs;
-    this.errorMessage = null;
-    this.errorMessageList = errorMessageList;
+    this(null, errorMessageList, DEFAULT_STATUS, errorMessageArgs);
   }
 
   public BlueskyException(List<ErrorMessage> errorMessageList) {
     this(errorMessageList, (Object[]) null);
+  }
+
+  /** api 호출 오류: 받은 응답의 상태 코드를 그대로 둔다(5xx 가 4xx 로 바뀌지 않게). */
+  public BlueskyException(List<ErrorMessage> errorMessageList, int status) {
+    this(null, errorMessageList, status, null);
   }
 }

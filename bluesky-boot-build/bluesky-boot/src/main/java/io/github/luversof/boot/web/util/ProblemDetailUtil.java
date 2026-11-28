@@ -94,6 +94,10 @@ public final class ProblemDetailUtil {
   public static <T extends BlueskyException> ProblemDetail getProblemDetail(T exception) {
     var problemDetail = ProblemDetail.forStatus(exception.getStatus());
 
+    if (exception.getErrorMessage() != null || exception.getErrorMessageList() != null) {
+      logException("BlueskyException from api call", exception, exception.getStatus());
+    }
+
     // api 호출로 발생한 BlueskyException의 경우 exception의 errorMessage또는 errorMessageList에
     // 값이 있음
     // api 호출로 발생한 BlueskyException의 errorMessage의 경우 확장된 errorMessage를 사용
