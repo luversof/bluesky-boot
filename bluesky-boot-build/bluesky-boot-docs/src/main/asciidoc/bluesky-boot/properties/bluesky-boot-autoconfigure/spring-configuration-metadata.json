@@ -11,75 +11,63 @@
       "sourceType": "io.github.luversof.boot.autoconfigure.jdbc.DataSourceProperties"
     },
     {
-      "name": "bluesky-boot.datasource.lazy-load-routing",
-      "type": "io.github.luversof.boot.autoconfigure.jdbc.DataSourceProperties$LazyLoadRouting",
-      "sourceType": "io.github.luversof.boot.autoconfigure.jdbc.DataSourceProperties",
-      "sourceMethod": "getLazyLoadRouting()"
-    },
-    {
       "name": "bluesky-boot.web.locale.resolve-handler.accept-header",
-      "type": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties",
+      "type": "io.github.luversof.boot.web.LocaleResolveHandlerProperties",
       "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties acceptHeaderLocaleResolveHandlerGroupProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties) "
+      "sourceMethod": "acceptHeaderLocaleResolveHandlerProperties()"
     },
     {
       "name": "bluesky-boot.web.locale.resolve-handler.accept-header",
       "type": "io.github.luversof.boot.web.LocaleResolveHandlerModuleProperties",
       "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerModuleProperties acceptHeaderLocaleResolveHandlerModuleProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties) "
+      "sourceMethod": "acceptHeaderLocaleResolveHandlerModuleProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties)"
     },
     {
       "name": "bluesky-boot.web.locale.resolve-handler.accept-header",
-      "type": "io.github.luversof.boot.web.LocaleResolveHandlerProperties",
+      "type": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties",
       "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerProperties acceptHeaderLocaleResolveHandlerProperties() "
-    },
-    {
-      "name": "bluesky-boot.web.locale.resolve-handler.cookie",
-      "type": "io.github.luversof.boot.web.LocaleResolveHandlerModuleProperties",
-      "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcCookieConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerModuleProperties cookieLocaleResolveHandlerModuleProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties) "
+      "sourceMethod": "acceptHeaderLocaleResolveHandlerGroupProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties)"
     },
     {
       "name": "bluesky-boot.web.locale.resolve-handler.cookie",
       "type": "io.github.luversof.boot.web.LocaleResolveHandlerProperties",
       "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcCookieConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerProperties cookieLocaleResolveHandlerProperties() "
+      "sourceMethod": "cookieLocaleResolveHandlerProperties()"
+    },
+    {
+      "name": "bluesky-boot.web.locale.resolve-handler.cookie",
+      "type": "io.github.luversof.boot.web.LocaleResolveHandlerModuleProperties",
+      "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcCookieConfiguration",
+      "sourceMethod": "cookieLocaleResolveHandlerModuleProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties)"
     },
     {
       "name": "bluesky-boot.web.locale.resolve-handler.cookie",
       "type": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties",
       "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcCookieConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties cookieLocaleResolveHandlerGroupProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties) "
+      "sourceMethod": "cookieLocaleResolveHandlerGroupProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties)"
     },
     {
       "name": "bluesky-boot.web.locale.resolve-handler.external-cookie",
       "type": "io.github.luversof.boot.web.LocaleResolveHandlerProperties",
       "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcExternalCookieConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerProperties externalCookieLocaleResolveHandlerProperties() "
-    },
-    {
-      "name": "bluesky-boot.web.locale.resolve-handler.external-cookie",
-      "type": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties",
-      "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcExternalCookieConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties externalCookieLocaleResolveHandlerGroupProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties) "
+      "sourceMethod": "externalCookieLocaleResolveHandlerProperties()"
     },
     {
       "name": "bluesky-boot.web.locale.resolve-handler.external-cookie",
       "type": "io.github.luversof.boot.web.LocaleResolveHandlerModuleProperties",
       "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcExternalCookieConfiguration",
-      "sourceMethod": "io.github.luversof.boot.web.LocaleResolveHandlerModuleProperties externalCookieLocaleResolveHandlerModuleProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties) "
+      "sourceMethod": "externalCookieLocaleResolveHandlerModuleProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties)"
+    },
+    {
+      "name": "bluesky-boot.web.locale.resolve-handler.external-cookie",
+      "type": "io.github.luversof.boot.web.LocaleResolveHandlerGroupProperties",
+      "sourceType": "io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration$WebMvcExternalCookieConfiguration",
+      "sourceMethod": "externalCookieLocaleResolveHandlerGroupProperties(io.github.luversof.boot.web.LocaleResolveHandlerProperties)"
     },
     {
       "name": "management.endpoint.bluesky-refresh",
       "type": "io.github.luversof.cloud.endpoint.BlueskyRefreshEndpoint",
       "sourceType": "io.github.luversof.cloud.endpoint.BlueskyRefreshEndpoint"
-    },
-    {
-      "name": "spring.messages",
-      "type": "org.springframework.boot.autoconfigure.context.MessageSourceProperties",
-      "sourceType": "io.github.luversof.boot.autoconfigure.context.MessageSourceAutoConfiguration",
-      "sourceMethod": "org.springframework.boot.autoconfigure.context.MessageSourceProperties messageSourceProperties() "
     }
   ],
   "properties": [
@@ -92,12 +80,6 @@
       "name": "bluesky-boot.datasource.enabled",
       "type": "java.lang.Boolean",
       "sourceType": "io.github.luversof.boot.autoconfigure.jdbc.DataSourceProperties",
-      "defaultValue": false
-    },
-    {
-      "name": "bluesky-boot.datasource.lazy-load-routing.enabled",
-      "type": "java.lang.Boolean",
-      "sourceType": "io.github.luversof.boot.autoconfigure.jdbc.DataSourceProperties$LazyLoadRouting",
       "defaultValue": false
     },
     {
@@ -274,39 +256,13 @@
       "defaultValue": "unrestricted"
     },
     {
-      "name": "spring.messages.always-use-message-format",
+      "name": "bluesky-boot.datasource.lazy-load-routing.enabled",
       "type": "java.lang.Boolean",
-      "sourceType": "org.springframework.boot.autoconfigure.context.MessageSourceProperties"
-    },
-    {
-      "name": "spring.messages.basename",
-      "type": "java.util.List<java.lang.String>",
-      "sourceType": "org.springframework.boot.autoconfigure.context.MessageSourceProperties"
-    },
-    {
-      "name": "spring.messages.cache-duration",
-      "type": "java.time.Duration",
-      "sourceType": "org.springframework.boot.autoconfigure.context.MessageSourceProperties"
-    },
-    {
-      "name": "spring.messages.common-messages",
-      "type": "java.util.List<org.springframework.core.io.Resource>",
-      "sourceType": "org.springframework.boot.autoconfigure.context.MessageSourceProperties"
-    },
-    {
-      "name": "spring.messages.encoding",
-      "type": "java.nio.charset.Charset",
-      "sourceType": "org.springframework.boot.autoconfigure.context.MessageSourceProperties"
-    },
-    {
-      "name": "spring.messages.fallback-to-system-locale",
-      "type": "java.lang.Boolean",
-      "sourceType": "org.springframework.boot.autoconfigure.context.MessageSourceProperties"
-    },
-    {
-      "name": "spring.messages.use-code-as-default-message",
-      "type": "java.lang.Boolean",
-      "sourceType": "org.springframework.boot.autoconfigure.context.MessageSourceProperties"
+      "deprecated": true,
+      "deprecation": {
+        "level": "error",
+        "reason": "Removed. Define a routingDataSource bean that looks up connections with ConnectionInfoUtil."
+      }
     },
     {
       "name": "bluesky-boot.datasource.use-lazy-load-routing-data-source",
@@ -314,7 +270,7 @@
       "deprecated": true,
       "deprecation": {
         "level": "error",
-        "replacement": "bluesky-boot.datasource.lazy-load-routing.enabled"
+        "reason": "Removed. Define a routingDataSource bean that looks up connections with ConnectionInfoUtil."
       }
     },
     {

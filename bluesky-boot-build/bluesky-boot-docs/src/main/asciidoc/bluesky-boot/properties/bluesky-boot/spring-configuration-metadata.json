@@ -6,9 +6,34 @@
       "sourceType": "io.github.luversof.boot.core.CoreBaseProperties"
     },
     {
+      "name": "bluesky-boot.core",
+      "type": "io.github.luversof.boot.core.CoreGroupProperties",
+      "sourceType": "io.github.luversof.boot.core.CoreGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.core",
+      "type": "io.github.luversof.boot.core.CoreModuleProperties",
+      "sourceType": "io.github.luversof.boot.core.CoreModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.core",
+      "type": "io.github.luversof.boot.core.CoreProperties",
+      "sourceType": "io.github.luversof.boot.core.CoreProperties"
+    },
+    {
       "name": "bluesky-boot.external-locale",
       "type": "io.github.luversof.boot.context.i18n.ExternalLocaleGroupProperties",
       "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.external-locale",
+      "type": "io.github.luversof.boot.context.i18n.ExternalLocaleModuleProperties",
+      "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.external-locale",
+      "type": "io.github.luversof.boot.context.i18n.ExternalLocaleProperties",
+      "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleProperties"
     },
     {
       "name": "bluesky-boot.locale",
@@ -16,9 +41,29 @@
       "sourceType": "io.github.luversof.boot.context.i18n.LocaleGroupProperties"
     },
     {
+      "name": "bluesky-boot.locale",
+      "type": "io.github.luversof.boot.context.i18n.LocaleModuleProperties",
+      "sourceType": "io.github.luversof.boot.context.i18n.LocaleModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.locale",
+      "type": "io.github.luversof.boot.context.i18n.LocaleProperties",
+      "sourceType": "io.github.luversof.boot.context.i18n.LocaleProperties"
+    },
+    {
       "name": "bluesky-boot.uuid-generator",
       "type": "io.github.luversof.boot.uuid.UuidGeneratorGroupProperties",
       "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.uuid-generator",
+      "type": "io.github.luversof.boot.uuid.UuidGeneratorModuleProperties",
+      "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.uuid-generator",
+      "type": "io.github.luversof.boot.uuid.UuidGeneratorProperties",
+      "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorProperties"
     },
     {
       "name": "bluesky-boot.web",
@@ -26,9 +71,29 @@
       "sourceType": "io.github.luversof.boot.web.WebGroupProperties"
     },
     {
+      "name": "bluesky-boot.web",
+      "type": "io.github.luversof.boot.web.WebModuleProperties",
+      "sourceType": "io.github.luversof.boot.web.WebModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.web",
+      "type": "io.github.luversof.boot.web.WebProperties",
+      "sourceType": "io.github.luversof.boot.web.WebProperties"
+    },
+    {
       "name": "bluesky-boot.web.cookie",
       "type": "io.github.luversof.boot.web.CookieGroupProperties",
       "sourceType": "io.github.luversof.boot.web.CookieGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.cookie",
+      "type": "io.github.luversof.boot.web.CookieModuleProperties",
+      "sourceType": "io.github.luversof.boot.web.CookieModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.web.cookie",
+      "type": "io.github.luversof.boot.web.CookieProperties",
+      "sourceType": "io.github.luversof.boot.web.CookieProperties"
     },
     {
       "name": "bluesky-boot.web.domain",
@@ -36,9 +101,39 @@
       "sourceType": "io.github.luversof.boot.web.DomainGroupProperties"
     },
     {
+      "name": "bluesky-boot.web.domain",
+      "type": "io.github.luversof.boot.web.DomainModuleProperties",
+      "sourceType": "io.github.luversof.boot.web.DomainModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.web.domain",
+      "type": "io.github.luversof.boot.web.DomainProperties",
+      "sourceType": "io.github.luversof.boot.web.DomainProperties"
+    },
+    {
       "name": "bluesky-boot.web.external-cookie",
       "type": "io.github.luversof.boot.web.ExternalCookieGroupProperties",
       "sourceType": "io.github.luversof.boot.web.ExternalCookieGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.external-cookie",
+      "type": "io.github.luversof.boot.web.ExternalCookieModuleProperties",
+      "sourceType": "io.github.luversof.boot.web.ExternalCookieModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.web.external-cookie",
+      "type": "io.github.luversof.boot.web.ExternalCookieProperties",
+      "sourceType": "io.github.luversof.boot.web.ExternalCookieProperties"
+    },
+    {
+      "name": "bluesky-boot.web.locale.context-resolver",
+      "type": "io.github.luversof.boot.web.LocaleContextResolverGroupProperties",
+      "sourceType": "io.github.luversof.boot.web.LocaleContextResolverGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.locale.context-resolver",
+      "type": "io.github.luversof.boot.web.LocaleContextResolverModuleProperties",
+      "sourceType": "io.github.luversof.boot.web.LocaleContextResolverModuleProperties"
     },
     {
       "name": "bluesky-boot.web.locale.context-resolver",
@@ -66,6 +161,11 @@
       "name": "bluesky-boot.core.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.core.CoreGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.core.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.core.CoreModuleProperties"
     },
     {
       "name": "bluesky-boot.core.groups",
@@ -106,6 +206,11 @@
       "sourceType": "io.github.luversof.boot.core.CoreGroupProperties"
     },
     {
+      "name": "bluesky-boot.core.parent",
+      "type": "io.github.luversof.boot.core.CoreProperties",
+      "sourceType": "io.github.luversof.boot.core.CoreModuleProperties"
+    },
+    {
       "name": "bluesky-boot.core.properties",
       "type": "java.util.Map<java.lang.String,java.lang.String>",
       "description": "개별적으로 선언해서 사용하고자 하는 변수가 있는 경우 저장하는 map <br> parent의 값을 module이 상속받아 사용함",
@@ -115,12 +220,23 @@
       "name": "bluesky-boot.core.resolve-type",
       "type": "io.github.luversof.boot.core.CoreResolveType",
       "description": "Define module invocation criteria <p>[domain (default), addPathPattern, moduleNameResolver]",
-      "sourceType": "io.github.luversof.boot.core.CoreBaseProperties"
+      "sourceType": "io.github.luversof.boot.core.CoreBaseProperties",
+      "defaultValue": "domain"
     },
     {
       "name": "bluesky-boot.external-locale.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.external-locale.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.external-locale.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleProperties"
     },
     {
       "name": "bluesky-boot.external-locale.enabled-locales",
@@ -144,9 +260,24 @@
       "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleGroupProperties"
     },
     {
+      "name": "bluesky-boot.external-locale.parent",
+      "type": "io.github.luversof.boot.context.i18n.LocaleProperties",
+      "sourceType": "io.github.luversof.boot.context.i18n.ExternalLocaleModuleProperties"
+    },
+    {
       "name": "bluesky-boot.locale.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.context.i18n.LocaleGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.locale.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.context.i18n.LocaleModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.locale.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.context.i18n.LocaleProperties"
     },
     {
       "name": "bluesky-boot.locale.enabled-locales",
@@ -170,9 +301,19 @@
       "sourceType": "io.github.luversof.boot.context.i18n.LocaleGroupProperties"
     },
     {
+      "name": "bluesky-boot.locale.parent",
+      "type": "io.github.luversof.boot.context.i18n.LocaleProperties",
+      "sourceType": "io.github.luversof.boot.context.i18n.LocaleModuleProperties"
+    },
+    {
       "name": "bluesky-boot.uuid-generator.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.uuid-generator.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorModuleProperties"
     },
     {
       "name": "bluesky-boot.uuid-generator.groups",
@@ -190,6 +331,11 @@
       "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorGroupProperties"
     },
     {
+      "name": "bluesky-boot.uuid-generator.parent",
+      "type": "io.github.luversof.boot.uuid.UuidGeneratorProperties",
+      "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorModuleProperties"
+    },
+    {
       "name": "bluesky-boot.uuid-generator.version",
       "type": "io.github.luversof.boot.uuid.UuidGeneratorProperties$UuidVersion",
       "sourceType": "io.github.luversof.boot.uuid.UuidGeneratorProperties",
@@ -199,6 +345,11 @@
       "name": "bluesky-boot.web.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.web.WebGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.web.WebModuleProperties"
     },
     {
       "name": "bluesky-boot.web.check-not-supported-browser",
@@ -211,6 +362,16 @@
       "name": "bluesky-boot.web.cookie.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.web.CookieGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.cookie.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.web.CookieModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.web.cookie.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.web.CookieProperties"
     },
     {
       "name": "bluesky-boot.web.cookie.domain",
@@ -248,6 +409,11 @@
       "sourceType": "io.github.luversof.boot.web.CookieGroupProperties"
     },
     {
+      "name": "bluesky-boot.web.cookie.parent",
+      "type": "io.github.luversof.boot.web.CookieProperties",
+      "sourceType": "io.github.luversof.boot.web.CookieModuleProperties"
+    },
+    {
       "name": "bluesky-boot.web.cookie.path",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.web.CookieProperties"
@@ -272,6 +438,11 @@
       "name": "bluesky-boot.web.domain.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.web.DomainGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.domain.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.web.DomainModuleProperties"
     },
     {
       "name": "bluesky-boot.web.domain.dev-domains",
@@ -319,6 +490,11 @@
       "sourceType": "io.github.luversof.boot.web.DomainGroupProperties"
     },
     {
+      "name": "bluesky-boot.web.domain.parent",
+      "type": "io.github.luversof.boot.web.DomainProperties",
+      "sourceType": "io.github.luversof.boot.web.DomainModuleProperties"
+    },
+    {
       "name": "bluesky-boot.web.domain.request-path",
       "type": "java.lang.String",
       "description": "Set the request root path <p>Default is \"\/\" (full)",
@@ -346,6 +522,16 @@
       "name": "bluesky-boot.web.external-cookie.bean-name",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.web.ExternalCookieGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.external-cookie.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.web.ExternalCookieModuleProperties"
+    },
+    {
+      "name": "bluesky-boot.web.external-cookie.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.web.ExternalCookieProperties"
     },
     {
       "name": "bluesky-boot.web.external-cookie.domain",
@@ -383,6 +569,11 @@
       "sourceType": "io.github.luversof.boot.web.ExternalCookieGroupProperties"
     },
     {
+      "name": "bluesky-boot.web.external-cookie.parent",
+      "type": "io.github.luversof.boot.web.CookieProperties",
+      "sourceType": "io.github.luversof.boot.web.ExternalCookieModuleProperties"
+    },
+    {
       "name": "bluesky-boot.web.external-cookie.path",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.web.ExternalCookieProperties"
@@ -408,6 +599,11 @@
       "sourceType": "io.github.luversof.boot.web.LocaleContextResolverGroupProperties"
     },
     {
+      "name": "bluesky-boot.web.locale.context-resolver.bean-name",
+      "type": "java.lang.String",
+      "sourceType": "io.github.luversof.boot.web.LocaleContextResolverModuleProperties"
+    },
+    {
       "name": "bluesky-boot.web.locale.context-resolver.groups",
       "type": "java.util.Map<java.lang.String,io.github.luversof.boot.web.LocaleContextResolverProperties>",
       "sourceType": "io.github.luversof.boot.web.LocaleContextResolverGroupProperties"
@@ -427,6 +623,11 @@
       "name": "bluesky-boot.web.locale.context-resolver.parent",
       "type": "io.github.luversof.boot.web.LocaleContextResolverProperties",
       "sourceType": "io.github.luversof.boot.web.LocaleContextResolverGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.locale.context-resolver.parent",
+      "type": "io.github.luversof.boot.web.LocaleContextResolverProperties",
+      "sourceType": "io.github.luversof.boot.web.LocaleContextResolverModuleProperties"
     },
     {
       "name": "bluesky-boot.web.locale.context-resolver.preset",
@@ -491,6 +692,11 @@
       "name": "bluesky-boot.web.parent",
       "type": "io.github.luversof.boot.web.WebProperties",
       "sourceType": "io.github.luversof.boot.web.WebGroupProperties"
+    },
+    {
+      "name": "bluesky-boot.web.parent",
+      "type": "io.github.luversof.boot.web.WebProperties",
+      "sourceType": "io.github.luversof.boot.web.WebModuleProperties"
     },
     {
       "name": "bluesky-boot.core.log-except-exception-list",
