@@ -27,6 +27,17 @@ public class BlueskyContextHolderFilter extends OncePerRequestFilter {
     this.moduleNameResolver = moduleNameResolver;
   }
 
+  // 오류 화면(/error) · 비동기 재처리도 같은 모듈로 그려야 한다 - 기본값(건너뜀)이면 첫 처리의 finally 가 이미 비운 뒤라 parent 로 그려졌다
+  @Override
+  protected boolean shouldNotFilterErrorDispatch() {
+    return false;
+  }
+
+  @Override
+  protected boolean shouldNotFilterAsyncDispatch() {
+    return false;
+  }
+
   @Override
   protected void doFilterInternal(
       HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

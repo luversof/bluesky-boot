@@ -146,6 +146,11 @@ public class BlueskyException extends RuntimeException {
     this(errorCode.getClass().getSimpleName() + "." + errorCode.name(), status);
   }
 
+  // 이 생성자가 없으면 (Enum, int, args) 호출이 (Enum, Object...) 로 가서 상태가 메시지 인자가 됐다
+  public BlueskyException(Enum<?> errorCode, int status, Object... errorMessageArgs) {
+    this(errorCode.getClass().getSimpleName() + "." + errorCode.name(), status, errorMessageArgs);
+  }
+
   private BlueskyException(
       ErrorMessage errorMessage,
       List<ErrorMessage> errorMessageList,

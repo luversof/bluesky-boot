@@ -92,7 +92,8 @@ public class CoreBaseProperties implements BlueskyProperties {
    * Exception log 제외 대상 목록 로그 확인이 불필요한 에러 항목에 대해 exception log 제외 처리 목록을 추가하고자 하는 경우
    * bluesky-boot.core.log-except-exception-additional-list로 설정하면 합산처리 됨.
    */
-  private final List<String> logExcludedExceptions = new ArrayList<>();
+  // final 이면 refresh 의 초기값 복원(shallowCopyFieldState)이 건너뛰어, 나중에 넣었다 뺀 값이 계속 남았다
+  private List<String> logExcludedExceptions = new ArrayList<>();
 
   public void setLogExcludedExceptions(List<String> list) {
     for (String value : list) {
@@ -114,10 +115,11 @@ public class CoreBaseProperties implements BlueskyProperties {
   /** BlueskyProperties 중 제일 먼저 호출되기 때문에 refresh 초기화 관련 처리를 여기에서 담당함 */
   @Override
   public void load() {
+    // 비우기 전에 검사 - 비운 뒤에 실패하면 모듈 · 그룹 목록이 빈 채로 남았다
+    checkOneGroupPerModule();
     var blueskyBootContext = BlueskyBootContextHolder.getContext();
     blueskyBootContext.clear();
     blueskyBootContext.getModuleNames().addAll(getModuleNames());
-    checkOneGroupPerModule();
     blueskyBootContext.getModuleGroups().putAll(getModuleGroups());
   }
 

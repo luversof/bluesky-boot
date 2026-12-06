@@ -42,7 +42,6 @@ class LocaleContextResolverPropertiesTest {
             AcceptHeaderLocaleResolveHandler.DEFAULT_BEAN_NAME, acceptHeader);
     var parent = new LocaleContextResolverProperties();
     parent.setPreset(LocaleContextResolveHandlerPreset.COOKIE);
-    parent.applyDefaults();
 
     var inherited = merged(parent, new LocaleContextResolverProperties());
     var modulePreset = new LocaleContextResolverProperties();
@@ -63,7 +62,21 @@ class LocaleContextResolverPropertiesTest {
     var merged = new LocaleContextResolverProperties();
     BlueskyPropertiesOverlay.overlay(parent, merged);
     BlueskyPropertiesOverlay.overlay(module, merged);
-    merged.applyDefaults();
     return merged;
+  }
+
+  /** parent 에 목록도 preset 도 없어도 모듈의 preset 이 먹는다 - 예전엔 parent 기본값 [] 가 내려와 handler 가 0 개였다. */
+  @Test
+  void modulePresetWorksWithoutParentSetting() {
+    var acceptHeader = mock(LocaleResolveHandler.class);
+    var handlers = Map.of(AcceptHeaderLocaleResolveHandler.DEFAULT_BEAN_NAME, acceptHeader);
+    var modulePreset = new LocaleContextResolverProperties();
+    modulePreset.setPreset(LocaleContextResolveHandlerPreset.ACCEPT_HEADER);
+
+    var module = merged(new LocaleContextResolverProperties(), modulePreset);
+
+    assertThat(module.getLocaleResolveHandlerList(handlers)).containsExactly(acceptHeader);
+    assertThat(new LocaleContextResolverProperties().getLocaleResolveHandlerList(handlers))
+        .isEmpty();
   }
 }

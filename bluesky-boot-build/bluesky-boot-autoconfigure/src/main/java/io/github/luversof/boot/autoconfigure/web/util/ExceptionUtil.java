@@ -54,14 +54,16 @@ public final class ExceptionUtil {
     if (ExceptionUtil.isJsonResponse(handler, nativeWebRequest)) {
       return problemDetail;
     } else {
+      // HttpStatus 에 없는 상태(499 등)는 오류 화면을 고를 수 없다 - valueOf 는 예외라 처리기 자체가 500 이 됐다
+      var status = HttpStatus.resolve(problemDetail.getStatus());
+      if (status == null) {
+        return problemDetail;
+      }
       for (ErrorViewResolver resolver : getErrorViewResolverList()) {
         HttpServletRequest httpServletRequest =
             nativeWebRequest.getNativeRequest(HttpServletRequest.class);
         ModelAndView modelAndView =
-            resolver.resolveErrorView(
-                httpServletRequest,
-                HttpStatus.valueOf(problemDetail.getStatus()),
-                problemDetail.getProperties());
+            resolver.resolveErrorView(httpServletRequest, status, problemDetail.getProperties());
         if (modelAndView != null) {
           return modelAndView;
         }
@@ -88,9 +90,12 @@ public final class ExceptionUtil {
     var contentNegotiationManager =
         ApplicationContextUtil.getApplicationContext().getBean(ContentNegotiationManager.class);
     try {
-      if (contentNegotiationManager
-          .resolveMediaTypes(request)
-          .contains(MediaType.APPLICATION_JSON)) {
+      // equals 비교는 파라미터까지 봐서 application/json;charset=UTF-8 · application/problem+json 을 놓쳤다
+      if (contentNegotiationManager.resolveMediaTypes(request).stream()
+          .anyMatch(mediaType ->
+              mediaType.isConcrete()
+                  && (MediaType.APPLICATION_JSON.isCompatibleWith(mediaType)
+                      || "json".equals(mediaType.getSubtypeSuffix())))) {
         return true;
       }
     } catch (HttpMediaTypeNotAcceptableException _) {

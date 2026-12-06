@@ -118,11 +118,6 @@ public class LocaleContextResolverProperties
     return moduleInfo.getLocaleContextResolverProperties();
   }
 
-  @Override
-  protected void applyDefaults() {
-    // preset 만 준 경우 목록은 비워 둔다 - 고를 때 preset 으로 정한다(모듈이 preset 만 바꿔도 먹게)
-    if (localeResolveHandlerBeanNames == null && preset == null) {
-      localeResolveHandlerBeanNames = new ArrayList<>();
-    }
-  }
+  // applyDefaults 로 목록을 [] 로 채우지 않는다 - parent 의 [] 가 모듈로 내려가 모듈의 preset 을 가렸다.
+  // 목록 · preset 이 둘 다 없으면 getLocaleResolveHandlerList 가 빈 목록을 돌려준다.
 }

@@ -1,7 +1,9 @@
 package io.github.luversof.cloud.context.refresh;
 
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
@@ -22,6 +24,7 @@ import io.github.luversof.boot.core.CoreBaseProperties;
 import io.github.luversof.boot.core.CoreGroupProperties;
 import io.github.luversof.boot.core.CoreModuleProperties;
 import io.github.luversof.boot.core.CoreProperties;
+import io.github.luversof.boot.core.ModuleInfo;
 
 /**
  * actuator endpoint refresh를 약간 수정하여 Environment 변경 적용 후 BlueskyProperties 갱신 처리 refresh endpoint의
@@ -81,18 +84,76 @@ public class BlueskyPropertiesRefresher
     return this.event;
   }
 
-  public Set<String> refresh() {
-    // 최초 properties 설정 복원. getter/setter 가 아니라 필드로 복사한다 - setModuleInfo(String) 처럼 타입이 다른 setter 는
-    // BeanUtils.copyProperties 가 건너뛰어, 설정에서 지운 값이 refresh 뒤에도 남았다
+  /**
+   * synchronized: 두 refresh 가 겹치면 복원 · 재적재 단계가 섞였다. Environment 갱신(설정 서버 I/O)은 빈을 초기값으로 되돌리기 전에 끝내
+   * 요청이 덜 만든 값을 보는 구간을 줄이고, 재적재가 실패하면 직전 상태로 되돌린다(예전엔 다음 성공 refresh 까지 반쯤 만든 상태로 남았다).
+   */
+  public synchronized Set<String> refresh() {
+    var keys = this.configDataContextRefresher.refresh();
+    var backup = new Backup(context);
+    try {
+      restoreInitialProperties();
+      reloadPropertiesAll();
+    } catch (RuntimeException e) {
+      backup.restore(context);
+      throw e;
+    }
+    return keys;
+  }
+
+  /**
+   * 최초 properties 설정 복원. getter/setter 가 아니라 필드로 복사한다 - setModuleInfo(String) 처럼 타입이 다른 setter 는
+   * BeanUtils.copyProperties 가 건너뛰어, 설정에서 지운 값이 refresh 뒤에도 남았다
+   */
+  private void restoreInitialProperties() {
     BlueskyBootContextHolder.getContext()
         .getInitialBlueskyRefreshPropertiesMap()
         .forEach((key, value) ->
             ReflectionUtils.shallowCopyFieldState(
                 SerializationUtils.clone(value),
                 context.getBean(key, BlueskyRefreshProperties.class)));
-    var keys = this.configDataContextRefresher.refresh();
-    reloadPropertiesAll();
-    return keys;
+  }
+
+  /** refresh 직전 상태: 각 properties 빈의 복사본과 BlueskyBootContext 의 모듈 · 그룹 정보. */
+  private static final class Backup {
+
+    private final Map<String, BlueskyRefreshProperties> beans = new HashMap<>();
+    private final Set<String> moduleNames;
+    private final ModuleInfo parentModuleInfo;
+    private final Map<String, ModuleInfo> moduleInfoMap;
+    private final Map<String, List<String>> moduleGroups;
+    private final Map<String, ModuleInfo> groupModuleInfoMap;
+
+    private Backup(ConfigurableApplicationContext context) {
+      for (var beanName : context.getBeanNamesForType(BlueskyRefreshProperties.class)) {
+        beans.put(
+            beanName,
+            SerializationUtils.clone(context.getBean(beanName, BlueskyRefreshProperties.class)));
+      }
+      var bootContext = BlueskyBootContextHolder.getContext();
+      moduleNames = Set.copyOf(bootContext.getModuleNames());
+      parentModuleInfo = bootContext.getParentModuleInfo();
+      moduleInfoMap = Map.copyOf(bootContext.getModuleInfoMap());
+      moduleGroups = Map.copyOf(bootContext.getModuleGroups());
+      groupModuleInfoMap = Map.copyOf(bootContext.getGroupModuleInfoMap());
+    }
+
+    private void restore(ConfigurableApplicationContext context) {
+      var beanFactory = context.getAutowireCapableBeanFactory();
+      beans.forEach((beanName, copy) -> {
+        var bean = context.getBean(beanName, BlueskyRefreshProperties.class);
+        ReflectionUtils.shallowCopyFieldState(copy, bean);
+        // 복사본의 parent 는 역직렬화된 사본이라 parent 를 다시 주입한다(이름으로 찾을 때 parent 를 동일성으로 비교한다)
+        beanFactory.autowireBean(bean);
+      });
+      var bootContext = BlueskyBootContextHolder.getContext();
+      bootContext.clear();
+      bootContext.getModuleNames().addAll(moduleNames);
+      bootContext.setParentModuleInfo(parentModuleInfo);
+      bootContext.getModuleInfoMap().putAll(moduleInfoMap);
+      bootContext.getModuleGroups().putAll(moduleGroups);
+      bootContext.getGroupModuleInfoMap().putAll(groupModuleInfoMap);
+    }
   }
 
   /**

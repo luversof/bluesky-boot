@@ -16,11 +16,11 @@ import io.github.luversof.cloud.endpoint.BlueskyRefreshEndpoint;
 
 @AutoConfiguration("blueskyCloudRefreshEndpointAutoConfiguration")
 @ConditionalOnClass({RefreshScope.class, EndpointAutoConfiguration.class, Health.class})
+// 켜는 앱만 - 기본으로 켜져 있으면 actuator 를 전부 노출한 앱에서 누구나 POST 로 설정을 다시 읽게 할 수 있었다
 @ConditionalOnProperty(
     prefix = "bluesky-boot.cloud.refresh",
     name = "enabled",
-    havingValue = "true",
-    matchIfMissing = true)
+    havingValue = "true")
 public class BlueskyRefreshEndpointAutoConfiguration {
 
   @Bean

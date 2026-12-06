@@ -70,15 +70,36 @@ public class DataSourceAutoConfiguration {
     // 모르는 lookupKey 는 오류로 - 기본값(true)이면 오타 난 키가 아무 DB(HashMap 첫 값)로 조용히 갔다(2026-10-28 감사).
     // 키가 없을 때(null)는 그대로 기본 DataSource 를 쓴다.
     routingDataSource.setLenientFallback(false);
-    // defaultDataSource를 지정하지 않은 경우 첫번째 값 설정
-    if (dataSourceProperties.getDefaultDatasource() == null && !targetDataSourceMap.isEmpty()) {
-      routingDataSource.setDefaultTargetDataSource(targetDataSourceMap.values().toArray()[0]);
-    } else {
-      routingDataSource.setDefaultTargetDataSource(
-          targetDataSourceMap.get(dataSourceProperties.getDefaultDatasource()));
-    }
+    routingDataSource.setDefaultTargetDataSource(
+        defaultTargetDataSource(dataSourceProperties.getDefaultDatasource(), targetDataSourceMap));
     routingDataSource.afterPropertiesSet();
     return new LazyConnectionDataSourceProxy(routingDataSource);
+  }
+
+  /**
+   * 키 없는 쿼리가 갈 DataSource. 하나뿐이면 그것, 여럿이면 default-datasource 가 필수다 - 예전엔 HashMap 첫 값(해시 순서)을 골라 다른
+   * DB 를 쓸 수 있었고, 이름 오타는 기동은 되고 첫 쿼리에서야 실패했다.
+   */
+  static @Nullable Object defaultTargetDataSource(
+      @Nullable String defaultDatasource, Map<Object, Object> targetDataSourceMap) {
+    if (defaultDatasource == null) {
+      if (targetDataSourceMap.size() > 1) {
+        throw new IllegalStateException(
+            "bluesky-boot.datasource.default-datasource is required when there are several"
+                + " DataSources: "
+                + targetDataSourceMap.keySet());
+      }
+      return targetDataSourceMap.values().stream().findFirst().orElse(null);
+    }
+    var dataSource = targetDataSourceMap.get(defaultDatasource);
+    if (dataSource == null) {
+      throw new IllegalStateException(
+          "bluesky-boot.datasource.default-datasource '"
+              + defaultDatasource
+              + "' is not one of "
+              + targetDataSourceMap.keySet());
+    }
+    return dataSource;
   }
 
   @Configuration(proxyBeanMethods = false)

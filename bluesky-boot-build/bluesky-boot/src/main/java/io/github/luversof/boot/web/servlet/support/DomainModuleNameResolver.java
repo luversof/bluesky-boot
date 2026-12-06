@@ -71,7 +71,7 @@ public class DomainModuleNameResolver extends AbstractModuleNameResolver {
             domainProperties.getMobileWebUrls(),
             domainProperties.getDevDomains())
         .flatMap(List::stream)
-        .filter(uri -> uri.getHost().equals(request.getServerName()))
+        .filter(uri -> request.getServerName().equals(uri.getHost()))
         .map(uri -> StringUtils.trimTrailingCharacter(uri.getPath(), '/'))
         .filter(path -> servletPath.equals(path) || servletPath.startsWith(path + "/"))
         .mapToInt(String::length)

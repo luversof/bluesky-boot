@@ -293,6 +293,11 @@ public final class ProblemDetailUtil {
     if (exception instanceof org.springframework.web.ErrorResponse errorResponse) {
       return errorResponse.getStatusCode();
     }
+    // ErrorResponse 가 아니지만 요청이 잘못된 경우(깨진 JSON 본문, 타입이 안 맞는 파라미터)
+    if (exception instanceof org.springframework.http.converter.HttpMessageNotReadableException
+        || exception instanceof org.springframework.beans.TypeMismatchException) {
+      return HttpStatus.BAD_REQUEST;
+    }
     return HttpStatus.INTERNAL_SERVER_ERROR;
   }
 

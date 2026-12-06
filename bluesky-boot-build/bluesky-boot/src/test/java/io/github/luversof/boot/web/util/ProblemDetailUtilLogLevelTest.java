@@ -112,6 +112,25 @@ class ProblemDetailUtilLogLevelTest {
     assertThat(ProblemDetailUtil.statusOf(new IllegalStateException("x")).value()).isEqualTo(500);
   }
 
+  /** 깨진 JSON 본문 · 타입이 안 맞는 파라미터는 ErrorResponse 가 아니어도 요청 잘못이라 400 이다(예전엔 500 + ERROR 스택). */
+  @Test
+  void 깨진_본문과_타입_불일치는_400() {
+    assertThat(
+            ProblemDetailUtil.statusOf(
+                    new org.springframework.http.converter.HttpMessageNotReadableException(
+                        "bad json",
+                        new org.springframework.mock.http.MockHttpInputMessage(new byte[0])))
+                .value())
+        .isEqualTo(400);
+    assertThat(
+            ProblemDetailUtil.statusOf(
+                    new org.springframework.web.method.annotation
+                        .MethodArgumentTypeMismatchException(
+                        "abc", Long.class, "id", null, new NumberFormatException()))
+                .value())
+        .isEqualTo(400);
+  }
+
   /** 상대가 끊은 응답은 WARN 한 줄(스택 없음) — 2026-10-02 api-poe 실측: 탐침 시간 초과로 끊긴 응답이 ERROR 스택으로 남았다. */
   @Test
   void 상대가_끊은_응답은_WARN_한_줄() {

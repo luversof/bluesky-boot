@@ -101,7 +101,7 @@ CookieProperties cookieProperties = BlueskyContextHolder.getProperties(CookiePro
 
 === 다시 읽기
 
-설정이 바뀌면 actuator endpoint `bluesky-refresh` 로 properties 를 다시 읽습니다(`BlueskyPropertiesRefresher`).
+설정이 바뀌면 actuator endpoint `bluesky-refresh` 로 properties 를 다시 읽습니다(`BlueskyPropertiesRefresher`). 기본은 꺼져 있어 `bluesky-boot.cloud.refresh.enabled=true` 로 켭니다. 이 endpoint 는 POST 하나로 모든 설정을 다시 읽으므로 인증 뒤에 둡니다.
 
 == AutoConfiguration
 

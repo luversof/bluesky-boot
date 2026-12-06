@@ -40,6 +40,8 @@ public class HtmxResponseHeaderAspect {
     for (int i = 0; i < parameterNames.length; i++) {
       map.put(parameterNames[i], args[i]);
     }
+    // 처리가 끝난 뒤에 붙인다 - 먼저 붙이면 처리기가 예외를 던져도 HX-Trigger 가 나갔다
+    var result = proceedingJoinPoint.proceed();
     String parseStr = SpelParserUtil.parse(htmxResponseHeader.value(), map);
 
     var response =
@@ -47,6 +49,6 @@ public class HtmxResponseHeaderAspect {
     if (response != null) {
       response.setHeader(htmxResponseHeader.headerName().getHeaderName(), parseStr);
     }
-    return proceedingJoinPoint.proceed();
+    return result;
   }
 }

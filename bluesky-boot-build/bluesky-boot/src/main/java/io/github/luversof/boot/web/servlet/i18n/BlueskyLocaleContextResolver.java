@@ -45,6 +45,11 @@ public class BlueskyLocaleContextResolver implements LocaleContextResolver {
   @Override
   public void setLocaleContext(
       HttpServletRequest request, HttpServletResponse response, LocaleContext localeContext) {
+    // null = 기본값으로(LocaleChangeInterceptor 의 ?locale= 빈 값 등) - 저장된 결과만 지우고 다음 resolve 에 맡긴다
+    if (localeContext == null || localeContext.getLocale() == null) {
+      request.removeAttribute(LOCALE_REQUEST_ATTRIBUTE_NAME);
+      return;
+    }
     var localeResolveInfoContainer = new LocaleResolveInfoContainer();
     BlueskyContextHolder.getProperties(LocaleContextResolverProperties.class)
         .getLocaleResolveHandlerList(localeResolveHandlers)

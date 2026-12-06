@@ -6,6 +6,7 @@ import java.time.ZonedDateTime;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.MediaType;
@@ -37,10 +38,16 @@ public class CoreDevCheckController {
     return ApplicationContextUtil.getApplicationContext().getEnvironment().getActiveProfiles();
   }
 
+  /** 비밀값으로 보이는 키(Spring Boot actuator Sanitizer 의 기본 키워드와 같은 기준) */
+  private static final Pattern SENSITIVE_KEY =
+      Pattern.compile("password|secret|key|token|credential", Pattern.CASE_INSENSITIVE);
+
   @DevCheckDescription("property 값 조회")
   @GetMapping("/property")
   String property(String key) {
-    return ApplicationContextUtil.getApplicationContext().getEnvironment().getProperty(key);
+    var value = ApplicationContextUtil.getApplicationContext().getEnvironment().getProperty(key);
+    // 비밀값은 가린다 - 예전엔 key=spring.datasource.password 로 DB 비밀번호가 그대로 나왔다
+    return value != null && key != null && SENSITIVE_KEY.matcher(key).find() ? "******" : value;
   }
 
   @DevCheckDescription("BlueskyProperties 빈 목록 조회")

@@ -27,11 +27,11 @@ public interface BlueskyErrorCode<E extends Enum<E> & BlueskyErrorCode<E>> {
   }
 
   default void throwExceptionWithStatus(int status) throws BlueskyException {
-    throw exception(status);
+    throw exceptionWithStatus(status);
   }
 
   default void throwExceptionWithStatus(int status, Object... errorMessageArgs)
       throws BlueskyException {
-    throw exception(status, errorMessageArgs);
+    throw exceptionWithStatus(status, errorMessageArgs);
   }
 }

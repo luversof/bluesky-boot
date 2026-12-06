@@ -101,8 +101,44 @@ class CoreMvcExceptionHandlerTests {
         .andExpect(forwardedUrl(ERROR_VIEW));
   }
 
+  /** 파라미터가 붙은 JSON · +json Accept 도 JSON 으로 본다(예전엔 equals 비교라 HTML 오류 화면으로 갔다). */
+  @Test
+  void jsonAcceptWithParameterOrSuffixGetsProblemDetail() throws Exception {
+    for (var accept : List.of("application/json;charset=UTF-8", "application/problem+json")) {
+      mockMvc
+          .perform(get("/page").header("Accept", accept))
+          .andExpect(status().isInternalServerError())
+          .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+  }
+
+  /** HttpStatus 에 없는 상태(499)도 화면 요청에서 처리기가 깨지지 않고 그 상태로 응답한다. */
+  @Test
+  void nonStandardStatusOnPageRequest() throws Exception {
+    mockMvc.perform(get("/status499").accept(MediaType.ALL)).andExpect(status().is(499));
+  }
+
+  /** 타입이 안 맞는 파라미터는 400 이다(예전엔 500 + ERROR 스택). */
+  @Test
+  void typeMismatchIsBadRequest() throws Exception {
+    mockMvc
+        .perform(get("/typed").param("id", "abc").accept(MediaType.APPLICATION_JSON))
+        .andExpect(status().isBadRequest());
+  }
+
   @RestController
   static class FailingController {
+
+    @GetMapping("/status499")
+    String status499() {
+      throw new org.springframework.web.server.ResponseStatusException(
+          org.springframework.http.HttpStatusCode.valueOf(499));
+    }
+
+    @GetMapping(value = "/typed", produces = MediaType.APPLICATION_JSON_VALUE)
+    String typed(@org.springframework.web.bind.annotation.RequestParam("id") Long id) {
+      return String.valueOf(id);
+    }
 
     @GetMapping(value = "/json", produces = MediaType.APPLICATION_JSON_VALUE)
     String json() {

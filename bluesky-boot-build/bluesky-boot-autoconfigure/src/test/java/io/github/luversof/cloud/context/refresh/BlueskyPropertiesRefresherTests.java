@@ -120,11 +120,82 @@ class BlueskyPropertiesRefresherTests {
     }
   }
 
+  /** 시작 뒤에 넣었다 뺀 log-excluded-exceptions 값은 refresh 뒤에 사라진다(final 필드라 복원이 건너뛰던 것). */
+  @Test
+  void removedLogExcludedExceptionIsClearedAfterRefresh() {
+    config.put("bluesky-boot.core.log-excluded-exceptions", "Foo");
+
+    try (var context = run()) {
+      var coreBaseProperties =
+          context.getBean(io.github.luversof.boot.core.CoreBaseProperties.class);
+      var refresher = context.getBean(BlueskyPropertiesRefresher.class);
+
+      config.put("bluesky-boot.core.log-excluded-exceptions", "Foo,Bar");
+      refresher.refresh();
+      assertThat(coreBaseProperties.getLogExcludedExceptions()).containsExactly("Foo", "Bar");
+
+      config.put("bluesky-boot.core.log-excluded-exceptions", "Foo");
+      refresher.refresh();
+      assertThat(coreBaseProperties.getLogExcludedExceptions()).containsExactly("Foo");
+    }
+  }
+
+  /** 재적재가 실패하면 직전 상태로 돌아간다 - 예전엔 모든 빈이 초기 스냅숏(합치기 전) 상태로, 모듈 · 그룹 목록은 빈 채로 남았다. */
+  @Test
+  void failedRefreshKeepsPreviousState() {
+    config.put(UUID_MODULE_KEY, "V1");
+
+    try (var context = run()) {
+      var modules = context.getBean(UuidGeneratorModuleProperties.class);
+      var refresher = context.getBean(BlueskyPropertiesRefresher.class);
+
+      config.put(UUID_MODULE_KEY, "V6");
+      config.put("bluesky-boot.core.module-groups.g2", "beta");
+      org.assertj.core.api.Assertions.assertThatThrownBy(refresher::refresh)
+          .rootCause()
+          .hasMessageContaining("more than one group");
+
+      assertThat(modules.getModules().get("alpha").getVersion()).isEqualTo(UuidVersion.V1);
+      var bootContext = BlueskyBootContextHolder.getContext();
+      assertThat(bootContext.getModuleNames()).containsExactlyInAnyOrder("alpha", "beta");
+      assertThat(bootContext.getModuleGroups()).containsOnlyKeys("g1");
+      var uuidBeanName =
+          context
+              .getBeanNamesForType(io.github.luversof.boot.uuid.UuidGeneratorProperties.class)[0];
+      io.github.luversof.boot.context.BlueskyContextHolder.setContext("alpha");
+      try {
+        assertThat(
+                io.github.luversof.boot.context.BlueskyContextHolder.getProperties(
+                        io.github.luversof.boot.uuid.UuidGeneratorProperties.class, uuidBeanName)
+                    .getVersion())
+            .as("이름으로 찾기(parent 동일성 비교)도 그대로 된다")
+            .isEqualTo(UuidVersion.V1);
+      } finally {
+        io.github.luversof.boot.context.BlueskyContextHolder.clearContext();
+      }
+
+      config.remove("bluesky-boot.core.module-groups.g2");
+      refresher.refresh();
+      assertThat(modules.getModules().get("alpha").getVersion()).isEqualTo(UuidVersion.V6);
+    }
+  }
+
+  /** 기본은 꺼져 있다 - 켜야 refresher · endpoint 가 생긴다. */
+  @Test
+  void refresherIsOffByDefault() {
+    new org.springframework.boot.test.context.runner.ApplicationContextRunner()
+        .withConfiguration(
+            org.springframework.boot.autoconfigure.AutoConfigurations.of(
+                RefreshAutoConfiguration.class, BlueskyRefreshEndpointAutoConfiguration.class))
+        .run(context -> assertThat(context).doesNotHaveBean(BlueskyPropertiesRefresher.class));
+  }
+
   private ConfigurableApplicationContext run() {
     return new SpringApplicationBuilder(TestConfiguration.class)
         .web(WebApplicationType.NONE)
         .profiles("localdev")
         .properties(
+            "bluesky-boot.cloud.refresh.enabled=true",
             "bluesky-boot.core.module-names=alpha,beta",
             "bluesky-boot.core.module-groups.g1=alpha,beta")
         .initializers(applicationContext ->

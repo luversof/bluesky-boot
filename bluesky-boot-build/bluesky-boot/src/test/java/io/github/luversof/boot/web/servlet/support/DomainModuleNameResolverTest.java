@@ -46,6 +46,22 @@ class DomainModuleNameResolverTest {
     assertThat(resolver.resolve(request("/"))).isEqualTo("main");
   }
 
+  /** 스킴 없이 쓴 dev-domains(host 가 null 인 URI)가 있어도 같은 호스트 모듈 둘 중 고르기가 NPE 로 깨지지 않는다. */
+  @Test
+  void hostlessUriDoesNotBreakPathRanking() {
+    var shop = domain("https://a.com/shop");
+    shop.setDevDomains(List.of(URI.create("local-a")));
+    var modules = new LinkedHashMap<String, DomainProperties>();
+    modules.put("shop", shop);
+    modules.put("blog", domain("https://a.com/blog"));
+    var domainModuleProperties = new DomainModuleProperties();
+    domainModuleProperties.setModules(modules);
+    var resolver = new DomainModuleNameResolver(domainModuleProperties);
+
+    assertThat(resolver.resolve(request("/blog/1"))).isEqualTo("blog");
+    assertThat(resolver.resolve(request("/x"))).isNull();
+  }
+
   private static DomainProperties domain(String webUrl) {
     var domainProperties = new DomainProperties();
     domainProperties.setWebUrls(List.of(URI.create(webUrl)));

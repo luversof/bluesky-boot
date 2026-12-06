@@ -6,6 +6,12 @@
 			"description": "A description for 'bluesky-boot.htmx.enabled'"
 		},
 		{
+			"name": "bluesky-boot.cloud.refresh.enabled",
+			"type": "java.lang.Boolean",
+			"description": "Whether to register BlueskyPropertiesRefresher and the blueskyRefresh actuator endpoint. Off by default because the endpoint re-reads all configuration on a POST.",
+			"defaultValue": false
+		},
+		{
 			"name": "bluesky-boot.jpa.auditing.enabled",
 			"type": "java.lang.Boolean",
 			"description": "Whether to enable Spring Data JPA auditing (@EnableJpaAuditing). Turn off when the application declares its own.",
