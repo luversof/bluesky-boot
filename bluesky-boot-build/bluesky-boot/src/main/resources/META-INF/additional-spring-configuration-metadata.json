@@ -75,7 +75,15 @@
 			"name": "bluesky-boot.web.domain.exclude-path-list",
 			"type": "java.util.List<java.lang.String>",
 			"deprecation": {
-				"replacement": "bluesky-boot.web.domain.exclude-paths",
+				"reason": "Removed. The module is resolved only when module properties are read, so requests that do not use them are not affected.",
+				"level": "error"
+			}
+		},
+		{
+			"name": "bluesky-boot.web.domain.exclude-paths",
+			"type": "java.util.List<java.lang.String>",
+			"deprecation": {
+				"reason": "Removed. The module is resolved only when module properties are read, so requests that do not use them are not affected.",
 				"level": "error"
 			}
 		},

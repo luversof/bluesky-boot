@@ -197,7 +197,6 @@
     "g1" : {
       "addPathPatterns" : [ ],
       "devDomains" : [ ],
-      "excludePaths" : [ "/UiDev/", "/_check" ],
       "forwardPath" : "/",
       "mobileWeb" : "https://m.bluesky.local/",
       "mobileWebUrls" : [ "https://m.bluesky.local/" ],
@@ -211,7 +210,6 @@
     "alpha" : {
       "addPathPatterns" : [ ],
       "devDomains" : [ ],
-      "excludePaths" : [ "/UiDev/", "/_check" ],
       "forwardPath" : "/",
       "mobileWeb" : "https://m.bluesky.local/",
       "mobileWebUrls" : [ "https://m.bluesky.local/" ],
@@ -223,7 +221,6 @@
     "beta" : {
       "addPathPatterns" : [ "/beta/**" ],
       "devDomains" : [ ],
-      "excludePaths" : [ "/UiDev/", "/_check" ],
       "forwardPath" : "/",
       "mobileWeb" : "https://m.bluesky.local/",
       "mobileWebUrls" : [ "https://m.bluesky.local/" ],
@@ -235,7 +232,6 @@
     "gamma" : {
       "addPathPatterns" : [ ],
       "devDomains" : [ ],
-      "excludePaths" : [ "/UiDev/", "/_check" ],
       "forwardPath" : "/",
       "mobileWeb" : "https://parent.bluesky.local/",
       "mobileWebUrls" : [ ],
@@ -248,7 +244,6 @@
   "bluesky-boot.web.domain-io.github.luversof.boot.web.DomainProperties" : {
     "addPathPatterns" : [ ],
     "devDomains" : [ ],
-    "excludePaths" : [ "/UiDev/", "/_check" ],
     "forwardPath" : "/",
     "mobileWeb" : "https://parent.bluesky.local/",
     "mobileWebUrls" : [ ],

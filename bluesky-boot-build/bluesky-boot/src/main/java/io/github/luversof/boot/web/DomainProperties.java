@@ -54,9 +54,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
   /** List of static paths (not redirect targets) */
   private List<String> staticPaths;
 
-  /** List of exception paths (list that are not redirect targets) */
-  private List<String> excludePaths;
-
   /**
    * Set the request root path
    *
@@ -109,14 +106,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
     this.staticPaths = staticPaths;
   }
 
-  public List<String> getExcludePaths() {
-    return excludePaths;
-  }
-
-  public void setExcludePaths(List<String> excludePaths) {
-    this.excludePaths = excludePaths;
-  }
-
   public String getRequestPath() {
     return requestPath;
   }
@@ -146,8 +135,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
         + devDomains
         + ", staticPaths="
         + staticPaths
-        + ", excludePaths="
-        + excludePaths
         + ", requestPath='"
         + requestPath
         + '\''
@@ -228,9 +215,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
                   "/favicon.ico",
                   "/monitor/",
                   "/support/"));
-    }
-    if (excludePaths == null) {
-      excludePaths = new ArrayList<>(List.of("/UiDev/", "/_check"));
     }
     if (requestPath == null) {
       requestPath = "/";

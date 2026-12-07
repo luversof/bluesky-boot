@@ -15,6 +15,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.DispatcherServlet;
 import org.springframework.web.servlet.LocaleResolver;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.view.json.JacksonJsonView;
 
 import io.github.luversof.boot.autoconfigure.web.servlet.error.CoreMvcExceptionHandler;
@@ -37,6 +39,7 @@ import io.github.luversof.boot.web.servlet.i18n.BlueskyLocaleContextResolver;
 import io.github.luversof.boot.web.servlet.i18n.LocaleResolveHandler;
 import io.github.luversof.boot.web.servlet.i18n.handler.AcceptHeaderLocaleResolveHandler;
 import io.github.luversof.boot.web.servlet.i18n.handler.CookieLocaleResolveHandler;
+import io.github.luversof.boot.web.servlet.interceptor.NotSupportedBrowserInterceptor;
 import io.github.luversof.boot.web.servlet.support.AddPathPatternModuleNameResolver;
 import io.github.luversof.boot.web.servlet.support.DomainAddPathPatternModuleNameResolver;
 import io.github.luversof.boot.web.servlet.support.DomainModuleNameResolver;
@@ -66,6 +69,23 @@ public class WebMvcAutoConfiguration {
   @Bean
   BlueskyContextHolderFilter blueskyContextHolderFilter(ModuleNameResolver moduleNameResolver) {
     return new BlueskyContextHolderFilter(moduleNameResolver);
+  }
+
+  /** 켜고 끄는 것은 모듈별 bluesky-boot.web.check-not-supported-browser 가 요청마다 정한다. */
+  @Bean
+  NotSupportedBrowserInterceptor notSupportedBrowserInterceptor() {
+    return new NotSupportedBrowserInterceptor();
+  }
+
+  @Bean
+  WebMvcConfigurer notSupportedBrowserWebMvcConfigurer(
+      NotSupportedBrowserInterceptor notSupportedBrowserInterceptor) {
+    return new WebMvcConfigurer() {
+      @Override
+      public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(notSupportedBrowserInterceptor);
+      }
+    };
   }
 
   @Bean

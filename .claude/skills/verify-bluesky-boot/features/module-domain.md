@@ -25,4 +25,4 @@ Preconditions: baseline launch. `doctor` passes.
 
 - The resolver compares `request.getServerName()`, which comes from the `Host` header. Curl to `127.0.0.1` with no `Host` header resolves no module.
 - A host that is not configured is not an error. The request goes on with `moduleName` null, so assert on the name, not only on the status.
-- `excludePaths` defaults to `/UiDev/` and `/_check`. Dev-check paths skip module resolution.
+- The module is resolved lazily: only when something reads module properties during the request.
