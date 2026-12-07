@@ -13,7 +13,8 @@ public class BlueskyGroupPropertiesBeanFactoryPostProcessor implements BeanFacto
 
     // CoreBaseProperties 의존 설정
     for (String beanName : beanNames) {
-      beanFactory.getBeanDefinition(beanName).setDependsOn(CoreBaseProperties.BEAN_NAME);
+      BlueskyPropertiesBeanFactoryPostProcessor.addDependsOn(
+          beanFactory, beanName, CoreBaseProperties.BEAN_NAME);
     }
   }
 }

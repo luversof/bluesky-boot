@@ -38,6 +38,16 @@ public class NotSupportedBrowserInterceptor implements HandlerInterceptor {
       return true;
     }
 
+    // 대부분의 User-Agent 는 여기서 끝난다 - 경로는 걸린 요청만 본다
+    if (webProperties.getNotSupportedBrowserRegPatterns().stream()
+        .noneMatch(pattern ->
+            userAgentPatterns
+                .computeIfAbsent(pattern, Pattern::compile)
+                .matcher(userAgent)
+                .matches())) {
+      return true;
+    }
+
     var path =
         PathContainer.parsePath(
             request.getRequestURI().substring(request.getContextPath().length()));
@@ -48,15 +58,6 @@ public class NotSupportedBrowserInterceptor implements HandlerInterceptor {
                 .matches(path))) {
       return true;
     }
-
-    if (webProperties.getNotSupportedBrowserRegPatterns().stream()
-        .anyMatch(pattern ->
-            userAgentPatterns
-                .computeIfAbsent(pattern, Pattern::compile)
-                .matcher(userAgent)
-                .matches())) {
-      throw new BlueskyException(ERROR_CODE);
-    }
-    return true;
+    throw new BlueskyException(ERROR_CODE);
   }
 }

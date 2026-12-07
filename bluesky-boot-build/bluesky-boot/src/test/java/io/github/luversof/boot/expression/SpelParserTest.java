@@ -1,11 +1,13 @@
 package io.github.luversof.boot.expression;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
 
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.expression.spel.SpelEvaluationException;
 
 /** htmx 응답 헤더가 쓰는 SpEL 해석 - 일반 식과 #{} 템플릿을 둘 다 받는다. */
 class SpelParserTest {
@@ -33,10 +35,25 @@ class SpelParserTest {
           "#isEnable ? 'A' : 'B'"                             | A
           "#{keyA == keyB}"                                   | false
           "#keyA == keyB"                                     | false
-          "#{T(org.springframework.util.StringUtils).hasText(#keyA)}" | true
-          new String('hello world').toUpperCase()           | HELLO WORLD
+          "#keyA.toUpperCase()"                               | A값
           """)
   void parse(String expression, String expected) {
     assertThat(SpelParserUtil.parse(expression, SOURCE)).isEqualTo(expected);
+  }
+
+  /** 식은 DB 설정값에서도 온다 - 타입 참조 · 생성자로 임의 코드를 부를 수 없어야 한다. */
+  @ParameterizedTest
+  @CsvSource(
+      delimiter = '|',
+      quoteCharacter = '"',
+      textBlock =
+          """
+          "#{T(java.lang.Runtime).getRuntime().availableProcessors()}"
+          T(java.lang.System).getProperty('user.home')
+          new String('hello world').toUpperCase()
+          """)
+  void rejectsTypeReferenceAndConstructor(String expression) {
+    assertThatThrownBy(() -> SpelParserUtil.parse(expression, SOURCE))
+        .isInstanceOf(SpelEvaluationException.class);
   }
 }

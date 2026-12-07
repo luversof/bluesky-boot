@@ -103,8 +103,10 @@ public class DataSourceAutoConfiguration {
   static class AspectJDataSourceAutoConfiguration {
 
     @Bean
-    RoutingDataSourceAspect routingDataSourceAspect(ApplicationContext applicationContext) {
-      return new RoutingDataSourceAspect(applicationContext);
+    RoutingDataSourceAspect routingDataSourceAspect(
+        ApplicationContext applicationContext, DataSourceProperties dataSourceProperties) {
+      return new RoutingDataSourceAspect(
+          applicationContext, dataSourceProperties.getDefaultDatasource());
     }
   }
 

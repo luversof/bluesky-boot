@@ -15,20 +15,32 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.webmvc.autoconfigure.error.ErrorViewResolver;
 import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.context.support.StaticMessageSource;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockServletContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.BindException;
 import org.springframework.web.accept.ContentNegotiationManager;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
+import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.config.annotation.EnableWebMvc;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import io.github.luversof.boot.autoconfigure.web.util.ExceptionUtil;
 import io.github.luversof.boot.context.ApplicationContextUtil;
 import io.github.luversof.boot.core.CoreBaseProperties;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 /** 화면/JSON 응답은 예외가 난 핸들러로 고른다. 예외 처리기는 그 핸들러를 매핑이 요청에 남긴 값에서 읽는다(예전에는 예외마다 매핑 전체로 다시 찾았다). */
 class CoreMvcExceptionHandlerTests {
@@ -124,6 +136,55 @@ class CoreMvcExceptionHandlerTests {
     mockMvc
         .perform(get("/typed").param("id", "abc").accept(MediaType.APPLICATION_JSON))
         .andExpect(status().isBadRequest());
+  }
+
+  /**
+   * 정적 자원처럼 HandlerMethod 가 아닌 핸들러에서 난 예외도 처리한다 - 예전엔 HandlerMethod 인자를 채우지 못해 처리기가 실패했다(지원하지 않는
+   * 브라우저 인터셉터는 정적 자원 매핑에도 걸린다).
+   */
+  @Test
+  void exceptionFromNonHandlerMethodHandlerIsHandled() throws Exception {
+    var webContext = new AnnotationConfigWebApplicationContext();
+    webContext.setServletContext(new MockServletContext());
+    webContext.register(ResourceHandlerConfig.class);
+    webContext.refresh();
+    try {
+      MockMvcBuilders.webAppContextSetup(webContext)
+          .build()
+          .perform(get("/static/app.js").accept(MediaType.APPLICATION_JSON))
+          .andExpect(status().isBadRequest())
+          .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    } finally {
+      webContext.close();
+    }
+  }
+
+  @Configuration
+  @EnableWebMvc
+  static class ResourceHandlerConfig implements WebMvcConfigurer {
+
+    @Bean
+    CoreMvcExceptionHandler coreMvcExceptionHandler() {
+      return new CoreMvcExceptionHandler();
+    }
+
+    @Override
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+      registry.addResourceHandler("/static/**").addResourceLocations("classpath:/static/");
+    }
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+      registry.addInterceptor(
+          new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(
+                HttpServletRequest request, HttpServletResponse response, Object handler)
+                throws Exception {
+              throw new BindException(new Object(), "target");
+            }
+          });
+    }
   }
 
   @RestController

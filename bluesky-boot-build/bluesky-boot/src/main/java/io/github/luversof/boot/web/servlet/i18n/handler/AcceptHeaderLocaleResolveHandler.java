@@ -3,6 +3,7 @@ package io.github.luversof.boot.web.servlet.i18n.handler;
 import java.util.Locale;
 
 import org.springframework.http.HttpHeaders;
+import org.springframework.util.StringUtils;
 
 import io.github.luversof.boot.web.servlet.i18n.LocaleResolveInfoContainer;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,8 +48,10 @@ public class AcceptHeaderLocaleResolveHandler extends AbstractLocaleResolveHandl
    * @return
    */
   private Locale getRequestLocale(HttpServletRequest request) {
-    // accept header가 있는지 확인
-    if (request.getHeader(HttpHeaders.ACCEPT_LANGUAGE) == null) {
+    // 헤더가 없거나 비었거나 * 이면 고를 locale 이 없다 - 이때 request.getLocale() 은 서버 JVM 기본 locale 을 돌려줘 모듈
+    // 기본값 대신 그것이 뽑혔다
+    var acceptLanguage = request.getHeader(HttpHeaders.ACCEPT_LANGUAGE);
+    if (!StringUtils.hasText(acceptLanguage) || "*".equals(acceptLanguage.trim())) {
       return null;
     }
 

@@ -4,13 +4,16 @@ import java.util.ArrayList;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.SearchStrategy;
 import org.springframework.boot.autoconfigure.context.MessageSourceProperties;
 import org.springframework.boot.autoconfigure.context.ResourceBasedMessageSourceConfigurer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.support.AbstractApplicationContext;
 import org.springframework.context.support.MessageSourceAccessor;
 import org.springframework.util.CollectionUtils;
 
@@ -34,8 +37,13 @@ import io.github.luversof.boot.context.support.MessageUtil;
 })
 public class MessageSourceAutoConfiguration {
 
+  // 앱이 messageSource 를 직접 정의하면 물러난다(Boot 와 같은 조건) - 조건이 없으면 같은 이름의 빈이 겹쳐 기동이 실패했다
   @Bean
-  MessageSource messageSource(
+  @ConditionalOnMissingBean(
+      name = AbstractApplicationContext.MESSAGE_SOURCE_BEAN_NAME,
+      search = SearchStrategy.CURRENT)
+  // 반환 타입을 구체 클래스로 - 아래 dev-check 빈의 @ConditionalOnBean 이 타입으로 찾는다
+  BlueskyReloadableResourceBundleMessageSource messageSource(
       MessageSourceProperties messageSourceProperties,
       MessageSourceExtensionProperties messageSourceExtensionProperties,
       ResourceBasedMessageSourceConfigurer configurer) {
@@ -64,6 +72,7 @@ public class MessageSourceAutoConfiguration {
 
   @Bean
   @ConditionalOnProperty(prefix = "bluesky-boot.dev-check", name = "enabled", havingValue = "true")
+  @ConditionalOnBean(BlueskyReloadableResourceBundleMessageSource.class)
   MessageSourceDevCheckController messageSourceDevCheckController(
       BlueskyReloadableResourceBundleMessageSource messageSource) {
     return new MessageSourceDevCheckController(messageSource);

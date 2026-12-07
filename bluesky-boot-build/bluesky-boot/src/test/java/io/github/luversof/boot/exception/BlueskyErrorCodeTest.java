@@ -9,7 +9,20 @@ import org.junit.jupiter.api.Test;
 class BlueskyErrorCodeTest {
 
   enum TestErrorCode implements BlueskyErrorCode<TestErrorCode> {
-    NOT_ALLOWED
+    NOT_ALLOWED,
+    // 본문이 있는 상수는 익명 하위 클래스다 - getClass().getSimpleName() 이면 "" 가 되어 코드가 ".WITH_BODY" 였다
+    WITH_BODY {
+      @Override
+      public String toString() {
+        return "with body";
+      }
+    }
+  }
+
+  @Test
+  void constantWithBodyKeepsEnumName() {
+    assertThat(TestErrorCode.WITH_BODY.exception().getErrorCode())
+        .isEqualTo("TestErrorCode.WITH_BODY");
   }
 
   @Test

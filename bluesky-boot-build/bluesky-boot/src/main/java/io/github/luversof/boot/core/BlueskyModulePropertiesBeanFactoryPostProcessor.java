@@ -19,10 +19,12 @@ public class BlueskyModulePropertiesBeanFactoryPostProcessor implements BeanFact
     // CoreModuleProperties 의존 설정
     for (String beanName : beanNames) {
       if (beanName.equals(CoreModuleProperties.BEAN_NAME)) {
-        beanFactory.getBeanDefinition(beanName).setDependsOn(CoreBaseProperties.BEAN_NAME);
+        BlueskyPropertiesBeanFactoryPostProcessor.addDependsOn(
+            beanFactory, beanName, CoreBaseProperties.BEAN_NAME);
         continue;
       }
-      beanFactory.getBeanDefinition(beanName).setDependsOn(CoreModuleProperties.BEAN_NAME);
+      BlueskyPropertiesBeanFactoryPostProcessor.addDependsOn(
+          beanFactory, beanName, CoreModuleProperties.BEAN_NAME);
     }
 
     // BlueskyGroupProperties 의존 설정
@@ -37,7 +39,8 @@ public class BlueskyModulePropertiesBeanFactoryPostProcessor implements BeanFact
       for (var groupPropertiesBeanName :
           beanFactory.getBeanNamesForType(
               ResolvableType.forClassWithGenerics(BlueskyGroupProperties.class, generic))) {
-        beanFactory.getBeanDefinition(beanName).setDependsOn(groupPropertiesBeanName);
+        BlueskyPropertiesBeanFactoryPostProcessor.addDependsOn(
+            beanFactory, beanName, groupPropertiesBeanName);
       }
     }
   }

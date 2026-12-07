@@ -6,6 +6,8 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.aop.support.AopUtils;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -19,7 +21,18 @@ public class HtmxResponseHeaderAspect {
   public Object classAround(
       ProceedingJoinPoint proceedingJoinPoint, HtmxResponseHeader htmxResponseHeader)
       throws Throwable {
+    // 메서드에도 있으면 메서드 것이 이긴다 - 같은 aspect 의 advice 순서는 메서드 이름순이라 class 값이 나중에 덮어썼다
+    if (methodHasOwnAnnotation(proceedingJoinPoint)) {
+      return proceedingJoinPoint.proceed();
+    }
     return execute(proceedingJoinPoint, htmxResponseHeader);
+  }
+
+  private static boolean methodHasOwnAnnotation(ProceedingJoinPoint proceedingJoinPoint) {
+    var method = ((MethodSignature) proceedingJoinPoint.getSignature()).getMethod();
+    var targetClass = AopUtils.getTargetClass(proceedingJoinPoint.getTarget());
+    return AnnotatedElementUtils.hasAnnotation(
+        AopUtils.getMostSpecificMethod(method, targetClass), HtmxResponseHeader.class);
   }
 
   @Around("@annotation(htmxResponseHeader)")

@@ -15,6 +15,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -52,6 +53,22 @@ class RoutingDataSourceAspectTransactionTest {
         .withMessageContaining("null -> b");
   }
 
+  /** 기본 DataSource 이름은 키 없음(null)과 같은 DB 다 - 트랜잭션 안에서 불러도 된다. */
+  @Test
+  void defaultKeyInsideTransactionIsAllowed() {
+    var outer = context.getBean(OuterService.class);
+
+    assertThat(outer.callDefaultInsideTransaction()).isEqualTo("main");
+  }
+
+  /** REQUIRES_NEW 는 바깥 connection 을 쓰지 않으므로 다른 키로 바꿔도 된다. */
+  @Test
+  void differentKeyWithRequiresNewIsAllowed() {
+    var outer = context.getBean(OuterService.class);
+
+    assertThat(outer.callRequiresNewInsideTransaction()).isEqualTo("b in tx");
+  }
+
   @Configuration(proxyBeanMethods = false)
   @EnableAspectJAutoProxy(proxyTargetClass = true)
   @EnableTransactionManagement(proxyTargetClass = true)
@@ -69,7 +86,7 @@ class RoutingDataSourceAspectTransactionTest {
 
     @Bean
     RoutingDataSourceAspect routingDataSourceAspect() {
-      return new RoutingDataSourceAspect(null);
+      return new RoutingDataSourceAspect(null, "main");
     }
 
     @Bean
@@ -91,6 +108,17 @@ class RoutingDataSourceAspectTransactionTest {
       return RoutingDataSourceContextHolder.getContext().getLookupKey()
           + (TransactionSynchronizationManager.isActualTransactionActive() ? " in tx" : "");
     }
+
+    @RoutingDataSource("main")
+    public String routedDefault() {
+      return RoutingDataSourceContextHolder.getContext().getLookupKey();
+    }
+
+    @RoutingDataSource("b")
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public String routedRequiresNew() {
+      return routedTransactional();
+    }
   }
 
   static class OuterService {
@@ -104,6 +132,16 @@ class RoutingDataSourceAspectTransactionTest {
     @Transactional
     public void callRoutedInsideTransaction() {
       routedService.routedTransactional();
+    }
+
+    @Transactional
+    public String callDefaultInsideTransaction() {
+      return routedService.routedDefault();
+    }
+
+    @Transactional
+    public String callRequiresNewInsideTransaction() {
+      return routedService.routedRequiresNew();
     }
   }
 }

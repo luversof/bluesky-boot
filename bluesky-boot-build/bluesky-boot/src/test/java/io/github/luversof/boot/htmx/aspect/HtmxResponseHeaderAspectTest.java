@@ -46,6 +46,31 @@ class HtmxResponseHeaderAspectTest {
     assertThat(response.getHeader(headerName)).isEqualTo("saved");
   }
 
+  /** class 와 method 에 둘 다 있으면 method 값이 나간다 - 예전엔 class advice 가 나중에 덮어썼다. */
+  @Test
+  void methodAnnotationWinsOverClass() {
+    var factory = new AspectJProxyFactory(new AnnotatedHandler());
+    factory.setProxyTargetClass(true);
+    factory.addAspect(new HtmxResponseHeaderAspect());
+    AnnotatedHandler handler = factory.getProxy();
+    var headerName = HtmxResponseHeaderName.HX_TRIGGER.getHeaderName();
+
+    handler.own();
+    assertThat(response.getHeader(headerName)).isEqualTo("method");
+
+    handler.inherited();
+    assertThat(response.getHeader(headerName)).isEqualTo("class");
+  }
+
+  @HtmxResponseHeader(value = "'class'", headerName = HtmxResponseHeaderName.HX_TRIGGER)
+  static class AnnotatedHandler {
+
+    @HtmxResponseHeader(value = "'method'", headerName = HtmxResponseHeaderName.HX_TRIGGER)
+    public void own() {}
+
+    public void inherited() {}
+  }
+
   static class Handler {
 
     @HtmxResponseHeader(value = "#name", headerName = HtmxResponseHeaderName.HX_TRIGGER)

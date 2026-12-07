@@ -9,6 +9,7 @@ import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import io.github.luversof.boot.jdbc.datasource.annotation.RoutingDataSource;
@@ -49,7 +50,10 @@ class RoutingDataSourceAspectNestedTest {
   void switchingKeyInsideTransactionIsRejected() {
     var inner = proxy(new InnerService(lookupKeys));
     RoutingDataSourceContextHolder.setContext(() -> "outer");
+    // JDBC 트랜잭션은 DataSource 를 자원으로 묶어 둔다 - 검사는 그것을 본다
+    var dataSource = new DriverManagerDataSource();
     TransactionSynchronizationManager.setActualTransactionActive(true);
+    TransactionSynchronizationManager.bindResource(dataSource, new Object());
     try {
       assertThatIllegalStateException()
           .isThrownBy(inner::call)
@@ -60,6 +64,7 @@ class RoutingDataSourceAspectNestedTest {
       inner.call();
       assertThat(lookupKeys).as("같은 키는 그대로 허용").containsExactly("inner");
     } finally {
+      TransactionSynchronizationManager.unbindResource(dataSource);
       TransactionSynchronizationManager.setActualTransactionActive(false);
     }
   }

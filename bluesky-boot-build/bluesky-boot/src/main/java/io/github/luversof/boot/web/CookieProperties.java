@@ -139,4 +139,18 @@ public class CookieProperties extends AbstractBlueskyProperties<CookieProperties
   protected CookieProperties presetOf(ModuleInfo moduleInfo) {
     return moduleInfo.getCookieProperties();
   }
+
+  /**
+   * maxAge 가 없으면 쿠키 생성이 IllegalArgumentException(500)이었고, path 가 없으면 브라우저가 쿠키를 구운 요청의 경로 아래에만
+   * 보냈다(/user/locale 에서 바꾼 locale 이 / 에서 풀렸다).
+   */
+  @Override
+  protected void applyDefaults() {
+    if (maxAge == null) {
+      maxAge = Duration.ofSeconds(-1);
+    }
+    if (path == null) {
+      path = "/";
+    }
+  }
 }

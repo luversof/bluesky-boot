@@ -735,15 +735,6 @@
       }
     },
     {
-      "name": "bluesky-boot.oldproperty.core.resolve-type",
-      "description": "asdfasdfsdf.",
-      "deprecated": true,
-      "deprecation": {
-        "level": "error",
-        "replacement": "bluesky-boot.core.resolve-type"
-      }
-    },
-    {
       "name": "bluesky-boot.web.domain.add-path-pattern-list",
       "type": "java.util.List<java.lang.String>",
       "deprecated": true,

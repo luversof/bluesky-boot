@@ -1,7 +1,7 @@
 package io.github.luversof.boot.web.servlet.i18n.handler;
 
 import java.util.Locale;
-import java.util.TimeZone;
+import java.util.Objects;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,10 +33,6 @@ public class CookieLocaleResolveHandler extends AbstractLocaleResolveHandler {
     return cookiePropertiesBeanName + ".LOCALE";
   }
 
-  public String getTimeZoneRequestAttributeName() {
-    return cookiePropertiesBeanName + ".TIME_ZONE";
-  }
-
   public CookieLocaleResolveHandler(
       String localePropertiesBeanName,
       String cookiePropertiesBeanName,
@@ -59,6 +55,8 @@ public class CookieLocaleResolveHandler extends AbstractLocaleResolveHandler {
     var requestAttributes = RequestContextHolder.getRequestAttributes();
     if (localeResolveInfoCondition != null
         && localeResolveInfoCondition.isResolveLocaleCookieCreate()
+        // 쿠키 값이 이미 같으면 다시 굽지 않는다 - 매 응답의 Set-Cookie 는 프록시 · CDN 캐시를 막는다
+        && !Objects.equals(localeResolveInfo.getResolveLocale(), requestLocale)
         && requestAttributes != null) {
       HttpServletResponse response = ((ServletRequestAttributes) requestAttributes).getResponse();
       createCookie(response, localeResolveInfo);
@@ -113,25 +111,19 @@ public class CookieLocaleResolveHandler extends AbstractLocaleResolveHandler {
     }
 
     Locale locale = null;
-    TimeZone timeZone = null;
 
     String value = cookie.getValue();
     String localePart = value;
-    String timeZonePart = null;
+    // "locale/timezone" · "locale timezone" 형식의 예전 쿠키도 locale 부분만 읽는다
     int separatorIndex = localePart.indexOf('/');
     if (separatorIndex == -1) {
-      // Leniently accept older cookies separated by a space...
       separatorIndex = localePart.indexOf(' ');
     }
     if (separatorIndex >= 0) {
       localePart = value.substring(0, separatorIndex);
-      timeZonePart = value.substring(separatorIndex + 1);
     }
     try {
       locale = ("-".equals(localePart) ? null : StringUtils.parseLocale(localePart));
-      if (timeZonePart != null) {
-        timeZone = StringUtils.parseTimeZoneString(timeZonePart);
-      }
     } catch (IllegalArgumentException ex) {
       log.debug(
           "Ignoring invalid locale cookie '{}': [{}] due to: {}",
@@ -145,7 +137,6 @@ public class CookieLocaleResolveHandler extends AbstractLocaleResolveHandler {
     }
 
     request.setAttribute(getLocaleRequestAttributeName(), locale);
-    request.setAttribute(getTimeZoneRequestAttributeName(), timeZone);
     return locale;
   }
 
@@ -163,6 +154,9 @@ public class CookieLocaleResolveHandler extends AbstractLocaleResolveHandler {
     }
 
     var cookieProperties = getCookieProperties();
+    if (cookieProperties.getName() == null) {
+      return;
+    }
 
     var cookie =
         ResponseCookie.from(cookieProperties.getName(), resolveLocale.toLanguageTag())
