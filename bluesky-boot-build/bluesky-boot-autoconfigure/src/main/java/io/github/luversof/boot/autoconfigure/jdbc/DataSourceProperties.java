@@ -4,21 +4,16 @@ import java.util.Objects;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-/** Configuration properties for DataSource. */
+/**
+ * Configuration properties for DataSource.
+ *
+ * <p>{@code bluesky-boot.datasource.enabled} 는 필드가 아니라 {@code @ConditionalOnProperty} 가 읽는다(설명은
+ * additional metadata).
+ */
 @ConfigurationProperties("bluesky-boot.datasource")
 public class DataSourceProperties {
 
-  private boolean enabled;
-
   private String defaultDatasource;
-
-  public boolean isEnabled() {
-    return enabled;
-  }
-
-  public void setEnabled(boolean enabled) {
-    this.enabled = enabled;
-  }
 
   public String getDefaultDatasource() {
     return defaultDatasource;
@@ -33,22 +28,16 @@ public class DataSourceProperties {
     if (this == o) return true;
     if (o == null || getClass() != o.getClass()) return false;
     DataSourceProperties that = (DataSourceProperties) o;
-    return enabled == that.enabled && Objects.equals(defaultDatasource, that.defaultDatasource);
+    return Objects.equals(defaultDatasource, that.defaultDatasource);
   }
 
   @Override
   public int hashCode() {
-    return Objects.hash(enabled, defaultDatasource);
+    return Objects.hash(defaultDatasource);
   }
 
   @Override
   public String toString() {
-    return "DataSourceProperties{"
-        + "enabled="
-        + enabled
-        + ", defaultDatasource='"
-        + defaultDatasource
-        + '\''
-        + '}';
+    return "DataSourceProperties{" + "defaultDatasource='" + defaultDatasource + '\'' + '}';
   }
 }

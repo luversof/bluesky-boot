@@ -12,6 +12,12 @@
 			"defaultValue": false
 		},
 		{
+			"name": "bluesky-boot.datasource.enabled",
+			"type": "java.lang.Boolean",
+			"description": "Whether to enable the bluesky-boot routing DataSource auto-configuration.",
+			"defaultValue": true
+		},
+		{
 			"name": "bluesky-boot.jpa.auditing.enabled",
 			"type": "java.lang.Boolean",
 			"description": "Whether to enable Spring Data JPA auditing (@EnableJpaAuditing). Turn off when the application declares its own.",

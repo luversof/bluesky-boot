@@ -21,7 +21,7 @@ public @interface RoutingDataSource {
   String value() default "";
 
   /**
-   * resolver를 사용할 경우 등록된 resolver beanName을 설정
+   * resolver를 사용할 경우 등록된 resolver beanName을 설정(RoutingDataSourceContext 를 구현한 빈)
    *
    * @return
    */

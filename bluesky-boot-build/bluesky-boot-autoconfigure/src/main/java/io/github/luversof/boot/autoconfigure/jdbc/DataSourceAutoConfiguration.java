@@ -7,8 +7,6 @@ import javax.sql.DataSource;
 
 import org.aspectj.weaver.Advice;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
@@ -48,8 +46,6 @@ import io.github.luversof.boot.jdbc.datasource.lookup.RoutingDataSource;
     havingValue = "true",
     matchIfMissing = true)
 public class DataSourceAutoConfiguration {
-
-  private static final Logger log = LoggerFactory.getLogger(DataSourceAutoConfiguration.class);
 
   /**
    * DataSource 빈들을 lookup key(빈 이름)로 고르는 @Primary routingDataSource. 앱이 같은 이름의 빈을 직접 정의하면(예: 실행 중

@@ -13,7 +13,6 @@ import org.springframework.util.StringUtils;
 import io.github.luversof.boot.jdbc.datasource.annotation.RoutingDataSource;
 import io.github.luversof.boot.jdbc.datasource.context.RoutingDataSourceContext;
 import io.github.luversof.boot.jdbc.datasource.context.RoutingDataSourceContextHolder;
-import io.github.luversof.boot.jdbc.datasource.support.RoutingDataSourceLookupKeyResolver;
 
 // 트랜잭션 advice(LOWEST_PRECEDENCE) 보다 바깥 - 같은 메서드의 @Transactional 이 connection 을 잡기 전에 키가 정해진다.
 // HIGHEST_PRECEDENCE 는 ExposeInvocationInterceptor 보다 앞서 advice 인자 바인딩이 깨진다
@@ -49,10 +48,8 @@ public class RoutingDataSourceAspect {
 
     RoutingDataSourceContext context = null;
     if (StringUtils.hasText(routingDataSource.resolver())) {
-      var resolver =
-          applicationContext.getBean(
-              routingDataSource.resolver(), RoutingDataSourceLookupKeyResolver.class);
-      context = resolver::getLookupKey;
+      context =
+          applicationContext.getBean(routingDataSource.resolver(), RoutingDataSourceContext.class);
     } else if (StringUtils.hasText(routingDataSource.value())) {
       context = routingDataSource::value;
     }

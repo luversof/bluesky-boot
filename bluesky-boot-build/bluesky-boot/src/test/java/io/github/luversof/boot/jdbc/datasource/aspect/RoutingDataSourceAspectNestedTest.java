@@ -64,6 +64,40 @@ class RoutingDataSourceAspectNestedTest {
     }
   }
 
+  /** resolver 속성은 RoutingDataSourceContext 빈 이름이다 - 키는 호출할 때마다 그 빈에서 읽는다. */
+  @Test
+  void resolverBeanSuppliesLookupKey() {
+    var applicationContext = new org.springframework.context.support.GenericApplicationContext();
+    applicationContext.registerBean(
+        "tenantResolver",
+        io.github.luversof.boot.jdbc.datasource.context.RoutingDataSourceContext.class,
+        () -> () -> "tenant-a");
+    applicationContext.refresh();
+    var factory = new AspectJProxyFactory(new ResolverService(lookupKeys));
+    factory.setProxyTargetClass(true);
+    factory.addAspect(new RoutingDataSourceAspect(applicationContext));
+    ResolverService service = factory.getProxy();
+
+    service.call();
+
+    assertThat(lookupKeys).containsExactly("tenant-a");
+    applicationContext.close();
+  }
+
+  static class ResolverService {
+
+    private final List<Object> lookupKeys;
+
+    ResolverService(List<Object> lookupKeys) {
+      this.lookupKeys = lookupKeys;
+    }
+
+    @RoutingDataSource(resolver = "tenantResolver")
+    public void call() {
+      recordLookupKey(lookupKeys);
+    }
+  }
+
   @SuppressWarnings("unchecked")
   private static <T> T proxy(T target) {
     var factory = new AspectJProxyFactory(target);

@@ -336,7 +336,6 @@
     "preset" : "COOKIE"
   },
   "blueskyCoreBaseProperties" : {
-    "logExceptExceptionAdditionalList" : [ ],
     "logExcludedExceptions" : [ ],
     "moduleGroups" : {
       "g1" : [ "alpha", "beta" ]
