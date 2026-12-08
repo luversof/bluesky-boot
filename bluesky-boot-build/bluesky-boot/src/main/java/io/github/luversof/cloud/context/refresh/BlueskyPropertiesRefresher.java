@@ -1,10 +1,11 @@
 package io.github.luversof.cloud.context.refresh;
 
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
 import org.springframework.cloud.context.config.ContextRefreshedWithApplicationEvent;
@@ -12,6 +13,7 @@ import org.springframework.cloud.context.refresh.ConfigDataContextRefresher;
 import org.springframework.cloud.context.scope.refresh.RefreshScope;
 import org.springframework.context.ApplicationListener;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.EnumerablePropertySource;
 import org.springframework.util.ReflectionUtils;
 import org.springframework.util.SerializationUtils;
 
@@ -67,10 +69,36 @@ public class BlueskyPropertiesRefresher
             return refreshEnvironment();
           }
 
+          /**
+           * 바뀐 키만 계산한다. EnvironmentChangeEvent 는 발행하지 않는다 - 발행하면 모든 @ConfigurationProperties 가 다시
+           * 바인딩돼 refresh 만큼 무거워진다.
+           */
           @Override
           public synchronized Set<String> refreshEnvironment() {
+            var before = currentProperties();
             updateEnvironment();
-            return new LinkedHashSet<>();
+            var after = currentProperties();
+            var keys = new TreeSet<>(before.keySet());
+            keys.addAll(after.keySet());
+            keys.removeIf(key -> Objects.equals(before.get(key), after.get(key)));
+            return keys;
+          }
+
+          /** 우선순위가 높은 source 의 값이 남는다. 값은 문자열로 맞춘다(설정 트리 값은 같은 내용이어도 equals 가 다르다). */
+          private Map<String, Object> currentProperties() {
+            var result = new HashMap<String, Object>();
+            for (var source : getContext().getEnvironment().getPropertySources()) {
+              if (standardSources.contains(source.getName())
+                  || !(source instanceof EnumerablePropertySource<?> enumerable)) {
+                continue;
+              }
+              for (var key : enumerable.getPropertyNames()) {
+                var value = enumerable.getProperty(key);
+                result.putIfAbsent(
+                    key, value instanceof CharSequence text ? text.toString() : value);
+              }
+            }
+            return result;
           }
         };
   }

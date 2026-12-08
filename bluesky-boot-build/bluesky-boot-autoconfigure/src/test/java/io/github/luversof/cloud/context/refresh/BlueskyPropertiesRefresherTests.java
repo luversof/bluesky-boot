@@ -3,11 +3,15 @@ package io.github.luversof.cloud.context.refresh;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
@@ -180,6 +184,32 @@ class BlueskyPropertiesRefresherTests {
     }
   }
 
+  /**
+   * refresh 는 바뀐 키를 돌려준다 - 예전엔 늘 빈 Set 이었다. 값은 refresh 때 다시 읽는 설정 파일에서 바꾼다(mutableTestConfig 는 살아
+   * 있는 map 이라 refresh 전에 이미 바뀐 값으로 보여 비교가 안 된다).
+   */
+  @Test
+  void refreshReturnsChangedKeys(@TempDir Path dir) throws IOException {
+    var file = dir.resolve("refresh.properties");
+    Files.writeString(file, UUID_MODULE_KEY + "=V1\nunchanged.key=same\n");
+
+    try (var context =
+        run("spring.config.import=file:" + file.toAbsolutePath().toString().replace('\\', '/'))) {
+      Files.writeString(file, UUID_MODULE_KEY + "=V6\nunchanged.key=same\nadded.key=new\n");
+
+      var keys = context.getBean(BlueskyPropertiesRefresher.class).refresh();
+
+      assertThat(keys).containsExactlyInAnyOrder(UUID_MODULE_KEY, "added.key");
+      assertThat(
+              context
+                  .getBean(UuidGeneratorModuleProperties.class)
+                  .getModules()
+                  .get("alpha")
+                  .getVersion())
+          .isEqualTo(UuidVersion.V6);
+    }
+  }
+
   /** 기본은 꺼져 있다 - 켜야 refresher · endpoint 가 생긴다. */
   @Test
   void refresherIsOffByDefault() {
@@ -190,7 +220,7 @@ class BlueskyPropertiesRefresherTests {
         .run(context -> assertThat(context).doesNotHaveBean(BlueskyPropertiesRefresher.class));
   }
 
-  private ConfigurableApplicationContext run() {
+  private ConfigurableApplicationContext run(String... extraProperties) {
     return new SpringApplicationBuilder(TestConfiguration.class)
         .web(WebApplicationType.NONE)
         .profiles("localdev")
@@ -198,6 +228,7 @@ class BlueskyPropertiesRefresherTests {
             "bluesky-boot.cloud.refresh.enabled=true",
             "bluesky-boot.core.module-names=alpha,beta",
             "bluesky-boot.core.module-groups.g1=alpha,beta")
+        .properties(extraProperties)
         .initializers(applicationContext ->
             applicationContext
                 .getEnvironment()
