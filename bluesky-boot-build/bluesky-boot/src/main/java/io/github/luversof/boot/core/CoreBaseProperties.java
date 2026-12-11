@@ -93,6 +93,7 @@ public class CoreBaseProperties implements BlueskyProperties {
    * bluesky-boot.core.log-except-exception-additional-list로 설정하면 합산처리 됨.
    */
   // final 이면 refresh 의 초기값 복원(shallowCopyFieldState)이 건너뛰어, 나중에 넣었다 뺀 값이 계속 남았다
+  @SuppressWarnings("java:S9438")
   private List<String> logExcludedExceptions = new ArrayList<>();
 
   public void setLogExcludedExceptions(List<String> list) {

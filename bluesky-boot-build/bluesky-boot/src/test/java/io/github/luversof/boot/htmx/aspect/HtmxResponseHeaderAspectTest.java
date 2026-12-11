@@ -66,9 +66,13 @@ class HtmxResponseHeaderAspectTest {
   static class AnnotatedHandler {
 
     @HtmxResponseHeader(value = "'method'", headerName = HtmxResponseHeaderName.HX_TRIGGER)
-    public void own() {}
+    public void own() {
+      // 애너테이션만 읽는다
+    }
 
-    public void inherited() {}
+    public void inherited() {
+      // 애너테이션만 읽는다
+    }
   }
 
   static class Handler {

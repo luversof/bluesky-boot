@@ -9,6 +9,10 @@
 		<relativePath>../bluesky-boot-parent</relativePath>
 	</parent>
 	<artifactId>bluesky-boot</artifactId>
+	<properties>
+		<!-- 이 모듈의 테스트 일부는 bluesky-boot-autoconfigure 에 있다 -->
+		<sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml,${project.basedir}/../bluesky-boot-autoconfigure/target/site/jacoco-aggregate/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+	</properties>
 	<dependencies>
 	
 
