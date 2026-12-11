@@ -36,7 +36,9 @@ public class BlueskyClientResponseErrorHandler implements RestClient.ResponseSpe
     var method = request.getMethod();
     var url = request.getURI();
 
-    var responseBody = response.getBody().readAllBytes();
+    // httpclient5 는 본문 없는 응답에 null 을 준다
+    var body = response.getBody();
+    var responseBody = body == null ? new byte[0] : body.readAllBytes();
     var result = readResult(responseBody);
 
     // 빈 본문 · 프록시의 HTML 오류 페이지처럼 result 가 없으면 상태 코드와 본문을 그대로 넘긴다

@@ -3,6 +3,7 @@ package io.github.luversof.boot.web.client;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 
@@ -45,6 +46,23 @@ class BlueskyClientResponseErrorHandlerTest {
   void emptyBodyKeepsStatus() {
     assertThatThrownBy(() -> handle("", HttpStatus.NOT_FOUND))
         .isInstanceOf(RestClientResponseException.class);
+  }
+
+  /** httpclient5 는 본문 없는 응답에 null 을 준다. */
+  @Test
+  void nullBodyKeepsStatus() {
+    var response =
+        new MockClientHttpResponse(new byte[0], HttpStatus.NOT_FOUND) {
+          @Override
+          public InputStream getBody() {
+            return null;
+          }
+        };
+    assertThatThrownBy(
+            () -> handler.handle(new MockClientHttpRequest(HttpMethod.PUT, url), response))
+        .isInstanceOfSatisfying(
+            RestClientResponseException.class,
+            e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
   }
 
   @Test
