@@ -16,7 +16,9 @@ class PageableHttpServiceArgumentResolverTest {
       new PageableHttpServiceArgumentResolver();
 
   @SuppressWarnings("unused")
-  void sample(Pageable pageable, String other) {}
+  void sample(Pageable pageable, String other) {
+    // MethodParameter 를 얻으려는 시그니처일 뿐 호출하지 않는다
+  }
 
   private static MethodParameter parameter(int index) throws NoSuchMethodException {
     return new MethodParameter(
