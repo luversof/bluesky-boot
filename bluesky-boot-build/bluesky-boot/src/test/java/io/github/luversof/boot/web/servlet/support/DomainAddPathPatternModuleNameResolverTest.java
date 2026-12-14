@@ -12,7 +12,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import io.github.luversof.boot.web.DomainModuleProperties;
 import io.github.luversof.boot.web.DomainProperties;
 
-/** 도메인으로 먼저 거르고, 같은 도메인에 모듈이 여럿이면 가장 긴 addPathPattern 이 맞는 모듈을 고른다. */
+/** 도메인으로 먼저 거르고, 같은 도메인에 모듈이 여럿이면 맞는 addPathPattern 이 가장 구체적인 모듈을 고른다. */
 class DomainAddPathPatternModuleNameResolverTest {
 
   private final DomainAddPathPatternModuleNameResolver resolver;

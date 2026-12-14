@@ -23,7 +23,6 @@ import io.github.luversof.boot.context.BlueskyContextHolder;
 import io.github.luversof.boot.core.CoreBaseProperties;
 import io.github.luversof.boot.exception.BlueskyErrorMessage;
 import io.github.luversof.boot.exception.BlueskyException;
-import io.github.luversof.boot.exception.ErrorMessage;
 
 public final class ProblemDetailUtil {
 
@@ -102,23 +101,15 @@ public final class ProblemDetailUtil {
     // 값이 있음
     // api 호출로 발생한 BlueskyException의 errorMessage의 경우 확장된 errorMessage를 사용
     if (exception.getErrorMessage() != null) {
-      problemDetail.setProperty(
-          EXCEPTION_PARAMETER, convertBlueskyErrorMessage(exception.getErrorMessage()));
+      setBlueskyErrorMessage(exception.getErrorMessage());
+      problemDetail.setProperty(EXCEPTION_PARAMETER, exception.getErrorMessage());
       return problemDetail;
     }
 
-    // api 호출로 발생한 BlueskyException의 errorMessageList는 bindException 결과로
-    // BlueskyErrorMessageList 고정임
+    // api 호출로 발생한 BlueskyException의 errorMessageList는 bindException 결과임
     if (exception.getErrorMessageList() != null) {
-      List<BlueskyErrorMessage> errorMessageList = new ArrayList<>();
-      exception
-          .getErrorMessageList()
-          .forEach(x -> {
-            BlueskyErrorMessage targetBlueskyErrorMessage = (BlueskyErrorMessage) x;
-            setBlueskyErrorMessage(targetBlueskyErrorMessage);
-            errorMessageList.add(targetBlueskyErrorMessage);
-          });
-      problemDetail.setProperty(EXCEPTION_PARAMETER, errorMessageList);
+      exception.getErrorMessageList().forEach(ProblemDetailUtil::setBlueskyErrorMessage);
+      problemDetail.setProperty(EXCEPTION_PARAMETER, exception.getErrorMessageList());
       return problemDetail;
     }
 
@@ -188,24 +179,6 @@ public final class ProblemDetailUtil {
     messageCodeList.sort(
         Comparator.comparingLong((String v) -> v.chars().filter(e -> e == '.').count()).reversed());
     return messageCodeList.toArray(new String[messageCodeList.size()]);
-  }
-
-  /**
-   * 획득한 ErrorMessage 객체를 BlueskyErrorMessage로 변경
-   *
-   * @param errorMessage
-   * @return
-   */
-  private static <T extends ErrorMessage> BlueskyErrorMessage convertBlueskyErrorMessage(
-      T errorMessage) {
-    BlueskyErrorMessage targetErrorMessage = null;
-
-    if (errorMessage instanceof BlueskyErrorMessage blueskyErrorMessage) {
-      targetErrorMessage = blueskyErrorMessage;
-    }
-
-    setBlueskyErrorMessage(targetErrorMessage);
-    return targetErrorMessage;
   }
 
   /**

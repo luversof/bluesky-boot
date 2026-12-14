@@ -24,8 +24,7 @@ public class DomainAddPathPatternModuleNameResolver extends AbstractModuleNameRe
             .toList();
 
     if (moduleEntryList.size() > 1) {
-      return AddPathPatternModuleNameResolver.longestMatch(
-          moduleEntryList, request.getServletPath());
+      return AddPathPatternModuleNameResolver.bestMatch(moduleEntryList, request.getServletPath());
     }
     return moduleEntryList.size() == 1 ? moduleEntryList.get(0) : null;
   }

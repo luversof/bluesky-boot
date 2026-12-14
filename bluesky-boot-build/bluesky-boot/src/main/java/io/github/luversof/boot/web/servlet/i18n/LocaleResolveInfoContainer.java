@@ -3,7 +3,6 @@ package io.github.luversof.boot.web.servlet.i18n;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Objects;
 import java.util.function.Supplier;
 
 import io.github.luversof.boot.context.BlueskyContextHolder;
@@ -51,33 +50,5 @@ public class LocaleResolveInfoContainer {
 
   public void setRepresentativeSupplier(Supplier<LocaleResolveInfo> representativeSupplier) {
     this.representativeSupplier = representativeSupplier;
-  }
-
-  @Override
-  public boolean equals(Object o) {
-    if (this == o) {
-      return true;
-    }
-    if (o == null || getClass() != o.getClass()) {
-      return false;
-    }
-    LocaleResolveInfoContainer that = (LocaleResolveInfoContainer) o;
-    return Objects.equals(resolveList, that.resolveList)
-        && Objects.equals(representativeSupplier, that.representativeSupplier);
-  }
-
-  @Override
-  public int hashCode() {
-    return Objects.hash(resolveList, representativeSupplier);
-  }
-
-  @Override
-  public String toString() {
-    return "LocaleResolveInfoContainer{"
-        + "resolveList="
-        + resolveList
-        + ", representativeSupplier="
-        + representativeSupplier
-        + '}';
   }
 }

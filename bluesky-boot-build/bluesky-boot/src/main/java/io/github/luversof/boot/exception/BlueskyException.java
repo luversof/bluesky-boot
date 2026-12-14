@@ -24,9 +24,9 @@ public class BlueskyException extends RuntimeException {
    * api 호출 시엔 errorMessage를 그대로 담아서 반환함 단일 반환 케이스와 복수 반환 케이스에 대응하기 위해 아래와 같이 처리하였음. 리스트에 단일 반환도
    * 추가하는 식으로 변경 고려 필요
    */
-  private final ErrorMessage errorMessage;
+  private final BlueskyErrorMessage errorMessage;
 
-  private final List<ErrorMessage> errorMessageList;
+  private final List<BlueskyErrorMessage> errorMessageList;
 
   public String getErrorCode() {
     return errorCode;
@@ -40,11 +40,11 @@ public class BlueskyException extends RuntimeException {
     return status;
   }
 
-  public ErrorMessage getErrorMessage() {
+  public BlueskyErrorMessage getErrorMessage() {
     return errorMessage;
   }
 
-  public List<ErrorMessage> getErrorMessageList() {
+  public List<BlueskyErrorMessage> getErrorMessageList() {
     return errorMessageList;
   }
 
@@ -155,8 +155,8 @@ public class BlueskyException extends RuntimeException {
   }
 
   private BlueskyException(
-      ErrorMessage errorMessage,
-      List<ErrorMessage> errorMessageList,
+      BlueskyErrorMessage errorMessage,
+      List<BlueskyErrorMessage> errorMessageList,
       int status,
       Object[] errorMessageArgs) {
     this.errorCode = "API_EXCEPTION";
@@ -166,29 +166,29 @@ public class BlueskyException extends RuntimeException {
     this.errorMessageList = errorMessageList;
   }
 
-  public BlueskyException(ErrorMessage errorMessage, Object[] errorMessageArgs) {
+  public BlueskyException(BlueskyErrorMessage errorMessage, Object[] errorMessageArgs) {
     this(errorMessage, null, DEFAULT_STATUS, errorMessageArgs);
   }
 
-  public BlueskyException(ErrorMessage errorMessage) {
+  public BlueskyException(BlueskyErrorMessage errorMessage) {
     this(errorMessage, (Object[]) null);
   }
 
   /** api 호출 오류: 받은 응답의 상태 코드를 그대로 둔다(5xx 가 4xx 로 바뀌지 않게). */
-  public BlueskyException(ErrorMessage errorMessage, int status) {
+  public BlueskyException(BlueskyErrorMessage errorMessage, int status) {
     this(errorMessage, null, status, null);
   }
 
-  public BlueskyException(List<ErrorMessage> errorMessageList, Object[] errorMessageArgs) {
+  public BlueskyException(List<BlueskyErrorMessage> errorMessageList, Object[] errorMessageArgs) {
     this(null, errorMessageList, DEFAULT_STATUS, errorMessageArgs);
   }
 
-  public BlueskyException(List<ErrorMessage> errorMessageList) {
+  public BlueskyException(List<BlueskyErrorMessage> errorMessageList) {
     this(errorMessageList, (Object[]) null);
   }
 
   /** api 호출 오류: 받은 응답의 상태 코드를 그대로 둔다(5xx 가 4xx 로 바뀌지 않게). */
-  public BlueskyException(List<ErrorMessage> errorMessageList, int status) {
+  public BlueskyException(List<BlueskyErrorMessage> errorMessageList, int status) {
     this(null, errorMessageList, status, null);
   }
 }

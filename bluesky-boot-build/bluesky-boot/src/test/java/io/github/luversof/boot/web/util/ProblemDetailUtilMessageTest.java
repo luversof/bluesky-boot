@@ -22,7 +22,6 @@ import io.github.luversof.boot.context.BlueskyContextHolder;
 import io.github.luversof.boot.core.CoreBaseProperties;
 import io.github.luversof.boot.exception.BlueskyErrorMessage;
 import io.github.luversof.boot.exception.BlueskyException;
-import io.github.luversof.boot.exception.ErrorMessage;
 
 /** 5xx 의 예외 원문은 SQL · 경로 같은 내부 구조를 담을 수 있어 응답에 싣지 않는다. 4xx 원문과 등록된 메시지는 싣는다. */
 class ProblemDetailUtilMessageTest {
@@ -128,7 +127,8 @@ class ProblemDetailUtilMessageTest {
     ProblemDetail problemDetail;
     try {
       problemDetail =
-          ProblemDetailUtil.getProblemDetail(new BlueskyException(List.<ErrorMessage>of(remote)));
+          ProblemDetailUtil.getProblemDetail(
+              new BlueskyException(List.<BlueskyErrorMessage>of(remote)));
     } finally {
       BlueskyContextHolder.clearContext();
     }

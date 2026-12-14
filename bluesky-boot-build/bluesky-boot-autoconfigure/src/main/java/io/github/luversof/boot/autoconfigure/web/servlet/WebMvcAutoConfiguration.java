@@ -161,8 +161,6 @@ public class WebMvcAutoConfiguration {
     CookieGroupProperties.class
   })
   @Configuration(proxyBeanMethods = false)
-  //	@ConditionalOnProperty(prefix = "bluesky-boot.web.cookie", name = "enabled", havingValue =
-  // "true")
   public static class WebMvcCookieConfiguration {
 
     @Bean(LocaleResolveHandlerProperties.COOKIE_BEAN_NAME)
@@ -202,8 +200,6 @@ public class WebMvcAutoConfiguration {
     ExternalCookieGroupProperties.class
   })
   @Configuration(proxyBeanMethods = false)
-  //	@ConditionalOnProperty(prefix = "bluesky-boot.web.other-cookie", name = "enabled",
-  // havingValue = "true")
   public static class WebMvcExternalCookieConfiguration {
 
     @Bean(LocaleResolveHandlerProperties.EXTERNAL_COOKIE_BEAN_NAME)

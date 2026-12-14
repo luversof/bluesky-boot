@@ -23,28 +23,29 @@ public class AddPathPatternModuleNameResolver extends AbstractModuleNameResolver
   @Override
   protected Entry<String, DomainProperties> getModulePropertiesEntry(
       HttpServletRequest request, DomainModuleProperties domainModuleProperties) {
-    return longestMatch(domainModuleProperties.getModules().entrySet(), request.getServletPath());
+    return bestMatch(domainModuleProperties.getModules().entrySet(), request.getServletPath());
   }
 
   /**
-   * 요청 경로에 맞는 addPathPattern 이 가장 긴 모듈(없으면 null).
+   * 요청 경로에 맞는 addPathPattern 이 가장 구체적인 모듈(같으면 먼저 선언된 모듈, 없으면 null).
    *
-   * <p>예전엔 각 모듈의 첫 패턴 길이로 비교해, ["/x/**", "/shop/special/**"] 모듈이 "/shop/special/1" 을 ["/shop/**"]
-   * 모듈에 뺏겼다.
+   * <p>구체성은 AntPathMatcher 의 패턴 비교기로 잰다. 예전엔 문자열 길이로 재서 "/shop/1" 이 "/shop/**" 모듈이 아니라 더 긴
+   * "/{category}/**" 모듈로 갔다.
    */
-  static Entry<String, DomainProperties> longestMatch(
+  static Entry<String, DomainProperties> bestMatch(
       Collection<Entry<String, DomainProperties>> moduleEntries, String servletPath) {
-    return moduleEntries.stream()
-        .filter(entry -> matchedPatternLength(entry.getValue(), servletPath) >= 0)
-        .max(Comparator.comparingInt(entry -> matchedPatternLength(entry.getValue(), servletPath)))
-        .orElse(null);
-  }
-
-  private static int matchedPatternLength(DomainProperties domainProperties, String servletPath) {
-    return domainProperties.getAddPathPatterns().stream()
-        .filter(pattern -> PATH_MATCHER.match(pattern, servletPath))
-        .mapToInt(String::length)
-        .max()
-        .orElse(-1);
+    Comparator<String> specificFirst = PATH_MATCHER.getPatternComparator(servletPath);
+    Entry<String, DomainProperties> best = null;
+    String bestPattern = null;
+    for (var entry : moduleEntries) {
+      for (var pattern : entry.getValue().getAddPathPatterns()) {
+        if (PATH_MATCHER.match(pattern, servletPath)
+            && (bestPattern == null || specificFirst.compare(pattern, bestPattern) < 0)) {
+          best = entry;
+          bestPattern = pattern;
+        }
+      }
+    }
+    return best;
   }
 }

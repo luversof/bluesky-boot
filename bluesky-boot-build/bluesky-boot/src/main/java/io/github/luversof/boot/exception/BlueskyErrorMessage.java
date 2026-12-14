@@ -1,12 +1,13 @@
 package io.github.luversof.boot.exception;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 /** An error message object for use in error response handling. */
-public class BlueskyErrorMessage implements ErrorMessage {
+public class BlueskyErrorMessage implements Serializable {
 
   private static final long serialVersionUID = 1L;
 
