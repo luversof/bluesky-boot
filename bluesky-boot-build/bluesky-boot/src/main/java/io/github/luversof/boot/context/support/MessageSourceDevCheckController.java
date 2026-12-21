@@ -39,17 +39,7 @@ public class MessageSourceDevCheckController {
   @DevCheckDescription("다국어 메시지 목록 조회")
   @GetMapping("/messageSources")
   Map<Object, Object> getMessageSources(@RequestParam(required = false) String searchKeyword) {
-    var map = new LinkedHashMap<>();
-    var keyList =
-        messageSource.getProperties().keySet().stream()
-            .filter(key ->
-                searchKeyword == null
-                    || searchKeyword.isEmpty()
-                    || String.valueOf(key).toLowerCase().contains(searchKeyword.toLowerCase()))
-            .sorted()
-            .toList();
-    keyList.forEach(key -> map.put(key, messageSource.getProperties().get(key)));
-    return map;
+    return getMessageSourcesByLocale(null, searchKeyword);
   }
 
   @DevCheckDescription("locale별 다국어 메시지 목록 조회")
@@ -57,19 +47,16 @@ public class MessageSourceDevCheckController {
   Map<Object, Object> getMessageSourcesByLocale(
       @RequestParam(required = false) Locale locale,
       @RequestParam(required = false) String searchKeyword) {
-    final Locale targetLocale = (locale == null) ? LocaleContextHolder.getLocale() : locale;
+    var properties =
+        messageSource.getProperties(locale == null ? LocaleContextHolder.getLocale() : locale);
     var map = new LinkedHashMap<>();
-    var keyList =
-        messageSource.getProperties().keySet().stream()
-            .filter(key ->
-                searchKeyword == null
-                    || searchKeyword.isEmpty()
-                    || String.valueOf(key).toLowerCase().contains(searchKeyword.toLowerCase()))
-            .sorted()
-            .toList();
-
-    keyList.forEach(
-        key -> map.put(key, messageSource.getMessage(String.valueOf(key), null, targetLocale)));
+    properties.keySet().stream()
+        .filter(key ->
+            searchKeyword == null
+                || searchKeyword.isEmpty()
+                || String.valueOf(key).toLowerCase().contains(searchKeyword.toLowerCase()))
+        .sorted()
+        .forEach(key -> map.put(key, properties.get(key)));
     return map;
   }
 }

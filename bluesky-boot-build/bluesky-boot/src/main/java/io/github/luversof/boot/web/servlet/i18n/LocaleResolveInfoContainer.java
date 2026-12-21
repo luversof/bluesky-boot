@@ -11,7 +11,7 @@ import io.github.luversof.boot.context.i18n.LocaleProperties;
 /** Container containing locale information to use */
 public class LocaleResolveInfoContainer {
 
-  private List<LocaleResolveInfo> resolveList = new ArrayList<>();
+  private final List<LocaleResolveInfo> resolveList = new ArrayList<>();
 
   /** 최종적으로 사용할 LocaleResolveInfo 제공자 */
   private Supplier<LocaleResolveInfo> representativeSupplier;
@@ -38,10 +38,6 @@ public class LocaleResolveInfoContainer {
 
   public List<LocaleResolveInfo> getResolveList() {
     return resolveList;
-  }
-
-  public void setResolveList(List<LocaleResolveInfo> resolveList) {
-    this.resolveList = resolveList;
   }
 
   public Supplier<LocaleResolveInfo> getRepresentativeSupplier() {

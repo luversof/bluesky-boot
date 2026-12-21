@@ -51,19 +51,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
    */
   private List<URI> devDomains;
 
-  /** List of static paths (not redirect targets) */
-  private List<String> staticPaths;
-
-  /**
-   * Set the request root path
-   *
-   * <p>Default is "/" (full)
-   */
-  private String requestPath;
-
-  /** Set the forward root path */
-  private String forwardPath;
-
   public DomainProperties() {}
 
   public List<String> getAddPathPatterns() {
@@ -98,30 +85,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
     this.devDomains = devDomains;
   }
 
-  public List<String> getStaticPaths() {
-    return staticPaths;
-  }
-
-  public void setStaticPaths(List<String> staticPaths) {
-    this.staticPaths = staticPaths;
-  }
-
-  public String getRequestPath() {
-    return requestPath;
-  }
-
-  public void setRequestPath(String requestPath) {
-    this.requestPath = requestPath;
-  }
-
-  public String getForwardPath() {
-    return forwardPath;
-  }
-
-  public void setForwardPath(String forwardPath) {
-    this.forwardPath = forwardPath;
-  }
-
   @Override
   public String toString() {
     return "DomainProperties{"
@@ -133,14 +96,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
         + mobileWebUrls
         + ", devDomains="
         + devDomains
-        + ", staticPaths="
-        + staticPaths
-        + ", requestPath='"
-        + requestPath
-        + '\''
-        + ", forwardPath='"
-        + forwardPath
-        + '\''
         + '}';
   }
 
@@ -202,25 +157,6 @@ public class DomainProperties extends AbstractBlueskyProperties<DomainProperties
     }
     if (devDomains == null) {
       devDomains = new ArrayList<>();
-    }
-    if (staticPaths == null) {
-      staticPaths =
-          new ArrayList<>(
-              List.of(
-                  "/css/",
-                  "/html/",
-                  "/js/",
-                  "/img/",
-                  "/message/",
-                  "/favicon.ico",
-                  "/monitor/",
-                  "/support/"));
-    }
-    if (requestPath == null) {
-      requestPath = "/";
-    }
-    if (forwardPath == null) {
-      forwardPath = "/";
     }
   }
 }

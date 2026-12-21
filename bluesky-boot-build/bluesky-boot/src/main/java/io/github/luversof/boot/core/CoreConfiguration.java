@@ -29,6 +29,11 @@ public class CoreConfiguration {
   }
 
   @Bean
+  static InitialPropertiesBeanPostProcessor initialPropertiesBeanPostProcessor() {
+    return new InitialPropertiesBeanPostProcessor();
+  }
+
+  @Bean
   BlueskyPropertiesBeanFactoryPostProcessor blueskyPropertiesBeanFactoryPostProcessor() {
     return new BlueskyPropertiesBeanFactoryPostProcessor();
   }

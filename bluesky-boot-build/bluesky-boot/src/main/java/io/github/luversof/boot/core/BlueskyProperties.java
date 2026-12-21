@@ -12,7 +12,6 @@ public interface BlueskyProperties extends InitializingBean, BlueskyRefreshPrope
 
   @Override
   default void afterPropertiesSet() throws Exception {
-    storeInitialProperties();
     load();
   }
 }

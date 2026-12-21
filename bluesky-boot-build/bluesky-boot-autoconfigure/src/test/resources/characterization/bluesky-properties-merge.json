@@ -197,11 +197,8 @@
     "g1" : {
       "addPathPatterns" : [ ],
       "devDomains" : [ ],
-      "forwardPath" : "/",
       "mobileWeb" : "https://m.bluesky.local/",
       "mobileWebUrls" : [ "https://m.bluesky.local/" ],
-      "requestPath" : "/",
-      "staticPaths" : [ "/css/", "/html/", "/js/", "/img/", "/message/", "/favicon.ico", "/monitor/", "/support/" ],
       "web" : "https://parent.bluesky.local/",
       "webUrls" : [ "https://parent.bluesky.local/" ]
     }
@@ -210,33 +207,24 @@
     "alpha" : {
       "addPathPatterns" : [ ],
       "devDomains" : [ ],
-      "forwardPath" : "/",
       "mobileWeb" : "https://m.bluesky.local/",
       "mobileWebUrls" : [ "https://m.bluesky.local/" ],
-      "requestPath" : "/",
-      "staticPaths" : [ "/css/", "/html/", "/js/", "/img/", "/message/", "/favicon.ico", "/monitor/", "/support/" ],
       "web" : "https://alpha.bluesky.local/",
       "webUrls" : [ "https://alpha.bluesky.local/" ]
     },
     "beta" : {
       "addPathPatterns" : [ "/beta/**" ],
       "devDomains" : [ ],
-      "forwardPath" : "/",
       "mobileWeb" : "https://m.bluesky.local/",
       "mobileWebUrls" : [ "https://m.bluesky.local/" ],
-      "requestPath" : "/",
-      "staticPaths" : [ "/css/", "/html/", "/js/", "/img/", "/message/", "/favicon.ico", "/monitor/", "/support/" ],
       "web" : "https://parent.bluesky.local/",
       "webUrls" : [ "https://parent.bluesky.local/" ]
     },
     "gamma" : {
       "addPathPatterns" : [ ],
       "devDomains" : [ ],
-      "forwardPath" : "/",
       "mobileWeb" : "https://parent.bluesky.local/",
       "mobileWebUrls" : [ ],
-      "requestPath" : "/",
-      "staticPaths" : [ "/css/", "/html/", "/js/", "/img/", "/message/", "/favicon.ico", "/monitor/", "/support/" ],
       "web" : "https://parent.bluesky.local/",
       "webUrls" : [ "https://parent.bluesky.local/" ]
     }
@@ -244,11 +232,8 @@
   "bluesky-boot.web.domain-io.github.luversof.boot.web.DomainProperties" : {
     "addPathPatterns" : [ ],
     "devDomains" : [ ],
-    "forwardPath" : "/",
     "mobileWeb" : "https://parent.bluesky.local/",
     "mobileWebUrls" : [ ],
-    "requestPath" : "/",
-    "staticPaths" : [ "/css/", "/html/", "/js/", "/img/", "/message/", "/favicon.ico", "/monitor/", "/support/" ],
     "web" : "https://parent.bluesky.local/",
     "webUrls" : [ "https://parent.bluesky.local/" ]
   },

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 import java.io.IOException;
+import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.cloud.autoconfigure.RefreshAutoConfiguration;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Configuration;
@@ -27,7 +29,9 @@ import io.github.luversof.boot.core.CoreModuleProperties;
 import io.github.luversof.boot.core.CoreProperties;
 import io.github.luversof.boot.uuid.UuidGeneratorGroupProperties;
 import io.github.luversof.boot.uuid.UuidGeneratorModuleProperties;
+import io.github.luversof.boot.uuid.UuidGeneratorProperties;
 import io.github.luversof.boot.uuid.UuidGeneratorProperties.UuidVersion;
+import io.github.luversof.boot.web.DomainProperties;
 import io.github.luversof.cloud.autoconfigure.BlueskyRefreshEndpointAutoConfiguration;
 
 /**
@@ -121,6 +125,51 @@ class BlueskyPropertiesRefresherTests {
       config.remove("bluesky-boot.core.module-info");
       refresher.refresh();
       assertThat(coreProperties.getModuleInfo()).isNull();
+    }
+  }
+
+  /** 시작 때 있던 설정을 지우면 refresh 뒤에 기본값 · parent 값으로 돌아간다 - 예전엔 초기값에 섞여 계속 남았다. */
+  @Test
+  void valuesRemovedAfterStartupFallBack() {
+    config.put("bluesky-boot.uuid-generator.version", "V1");
+    config.put(UUID_MODULE_KEY, "V6");
+    config.put("bluesky-boot.core.modules.alpha.properties.key", "old");
+
+    try (var context = run()) {
+      var modules = context.getBean(UuidGeneratorModuleProperties.class);
+      assertThat(modules.getModules().get("alpha").getVersion()).isEqualTo(UuidVersion.V6);
+
+      config.clear();
+      context.getBean(BlueskyPropertiesRefresher.class).refresh();
+
+      assertSoftly(softly -> {
+        softly
+            .assertThat(context.getBean(UuidGeneratorProperties.class).getVersion())
+            .isEqualTo(UuidVersion.V7);
+        softly.assertThat(modules.getModules().get("alpha").getVersion()).isEqualTo(UuidVersion.V7);
+        softly
+            .assertThat(
+                context
+                    .getBean(CoreModuleProperties.class)
+                    .getModules()
+                    .get("alpha")
+                    .getProperties())
+            .doesNotContainKey("key");
+      });
+    }
+  }
+
+  /** web 은 목록에 더하는 setter 라 옛 주소가 앞에 남으면 getWeb() 이 옛 주소를 돌려준다. */
+  @Test
+  void changedDomainReplacesPreviousOne() {
+    config.put("bluesky-boot.web.domain.web", "https://before.bluesky.local/");
+
+    try (var context = run()) {
+      config.put("bluesky-boot.web.domain.web", "https://after.bluesky.local/");
+      context.getBean(BlueskyPropertiesRefresher.class).refresh();
+
+      assertThat(context.getBean(DomainProperties.class).getWebUrls())
+          .containsExactly(URI.create("https://after.bluesky.local/"));
     }
   }
 
@@ -238,6 +287,7 @@ class BlueskyPropertiesRefresherTests {
   }
 
   @Configuration(proxyBeanMethods = false)
+  @EnableConfigurationProperties(DomainProperties.class)
   @ImportAutoConfiguration({
     RefreshAutoConfiguration.class,
     BlueskyRefreshEndpointAutoConfiguration.class,

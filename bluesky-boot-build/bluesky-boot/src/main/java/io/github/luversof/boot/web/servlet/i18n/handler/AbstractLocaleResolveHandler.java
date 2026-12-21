@@ -31,14 +31,6 @@ public abstract class AbstractLocaleResolveHandler implements LocaleResolveHandl
     this.localeResolveHandlerPropertiesBeanName = localeResolveHandlerPropertiesBeanName;
   }
 
-  public String getLocalePropertiesBeanName() {
-    return localePropertiesBeanName;
-  }
-
-  public String getLocaleResolveHandlerPropertiesBeanName() {
-    return localeResolveHandlerPropertiesBeanName;
-  }
-
   public String getHandlerBeanName() {
     return handlerBeanName;
   }

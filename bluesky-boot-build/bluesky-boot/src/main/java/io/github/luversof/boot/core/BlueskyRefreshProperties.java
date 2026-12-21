@@ -24,7 +24,7 @@ public interface BlueskyRefreshProperties extends Serializable {
     return null;
   }
 
-  /** Store the values ​​of the first properties */
+  /** 설정 바인딩 전 값을 저장한다. {@link InitialPropertiesBeanPostProcessor} 가 부른다 */
   default void storeInitialProperties() {
 
     String beanName = getBeanName();

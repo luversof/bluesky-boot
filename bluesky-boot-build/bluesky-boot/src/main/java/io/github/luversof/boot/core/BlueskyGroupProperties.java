@@ -23,7 +23,6 @@ public interface BlueskyGroupProperties<P extends BlueskyProperties>
 
   @Override
   default void afterPropertiesSet() throws Exception {
-    storeInitialProperties();
     load();
   }
 

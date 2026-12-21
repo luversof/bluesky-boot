@@ -17,11 +17,19 @@
 		},
 		{
 			"name": "bluesky-boot.web.domain.request-path",
-			"defaultValue": "/"
+			"type": "java.lang.String",
+			"deprecation": {
+				"reason": "Removed. Nothing read this value.",
+				"level": "error"
+			}
 		},
 		{
 			"name": "bluesky-boot.web.domain.forward-path",
-			"defaultValue": "/"
+			"type": "java.lang.String",
+			"deprecation": {
+				"reason": "Removed. Nothing read this value.",
+				"level": "error"
+			}
 		},
 		{
 			"name": "bluesky-boot.locale.enable-locale-list",
@@ -83,7 +91,15 @@
 			"name": "bluesky-boot.web.domain.static-path-list",
 			"type": "java.util.List<java.lang.String>",
 			"deprecation": {
-				"replacement": "bluesky-boot.web.domain.static-paths",
+				"reason": "Removed. Nothing read this value.",
+				"level": "error"
+			}
+		},
+		{
+			"name": "bluesky-boot.web.domain.static-paths",
+			"type": "java.util.List<java.lang.String>",
+			"deprecation": {
+				"reason": "Removed. Nothing read this value.",
 				"level": "error"
 			}
 		},

@@ -123,27 +123,18 @@ public class LocaleResolveHandlerProperties
   }
 
   public enum PreLocaleResolveInfoCondition {
-    NONE(false, false),
-    USE_FIRST(true, false),
-    USE_WHEN_NOT_RESOLVED(false, false),
-    USE_LANGUAGE_FIRST(true, true),
-    USE_LANGUAGE_WHEN_NOT_RESOLVED(false, true),
+    NONE(false),
+    USE_FIRST(false),
+    USE_WHEN_NOT_RESOLVED(false),
+    USE_LANGUAGE_FIRST(true),
+    USE_LANGUAGE_WHEN_NOT_RESOLVED(true),
     ;
-
-    /** 선행 handler의 결과를 우선 참조 */
-    private final boolean usePreResolveLocaleFirst;
 
     /** language 일치 체크의 경우 */
     private final boolean checkLanguageMatchOnly;
 
-    PreLocaleResolveInfoCondition(
-        boolean usePreResolveLocaleFirst, boolean checkLanguageMatchOnly) {
-      this.usePreResolveLocaleFirst = usePreResolveLocaleFirst;
+    PreLocaleResolveInfoCondition(boolean checkLanguageMatchOnly) {
       this.checkLanguageMatchOnly = checkLanguageMatchOnly;
-    }
-
-    public boolean isUsePreResolveLocaleFirst() {
-      return usePreResolveLocaleFirst;
     }
 
     public boolean isCheckLanguageMatchOnly() {

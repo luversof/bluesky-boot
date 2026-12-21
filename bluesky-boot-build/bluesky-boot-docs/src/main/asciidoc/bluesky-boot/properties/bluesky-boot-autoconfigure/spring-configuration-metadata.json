@@ -72,6 +72,12 @@
   ],
   "properties": [
     {
+      "name": "bluesky-boot.cloud.refresh.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether to register BlueskyPropertiesRefresher and the blueskyRefresh actuator endpoint. Off by default because the endpoint re-reads all configuration on a POST.",
+      "defaultValue": false
+    },
+    {
       "name": "bluesky-boot.datasource.default-datasource",
       "type": "java.lang.String",
       "sourceType": "io.github.luversof.boot.autoconfigure.jdbc.DataSourceProperties"
@@ -79,8 +85,8 @@
     {
       "name": "bluesky-boot.datasource.enabled",
       "type": "java.lang.Boolean",
-      "sourceType": "io.github.luversof.boot.autoconfigure.jdbc.DataSourceProperties",
-      "defaultValue": false
+      "description": "Whether to enable the bluesky-boot routing DataSource auto-configuration.",
+      "defaultValue": true
     },
     {
       "name": "bluesky-boot.htmx.enabled",

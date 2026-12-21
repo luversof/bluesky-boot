@@ -173,11 +173,6 @@
       "sourceType": "io.github.luversof.boot.core.CoreGroupProperties"
     },
     {
-      "name": "bluesky-boot.core.log-except-exception-additional-list",
-      "type": "java.lang.String[]",
-      "sourceType": "io.github.luversof.boot.core.CoreBaseProperties"
-    },
-    {
       "name": "bluesky-boot.core.log-excluded-exceptions",
       "type": "java.util.List<java.lang.String>",
       "description": "Exception log 제외 대상 목록 로그 확인이 불필요한 에러 항목에 대해 exception log 제외 처리 목록을 추가하고자 하는 경우 bluesky-boot.core.log-except-exception-additional-list로 설정하면 합산처리 됨.",
@@ -451,19 +446,6 @@
       "sourceType": "io.github.luversof.boot.web.DomainProperties"
     },
     {
-      "name": "bluesky-boot.web.domain.exclude-paths",
-      "type": "java.util.List<java.lang.String>",
-      "description": "List of exception paths (list that are not redirect targets)",
-      "sourceType": "io.github.luversof.boot.web.DomainProperties"
-    },
-    {
-      "name": "bluesky-boot.web.domain.forward-path",
-      "type": "java.lang.String",
-      "description": "Set the forward root path",
-      "sourceType": "io.github.luversof.boot.web.DomainProperties",
-      "defaultValue": "\/"
-    },
-    {
       "name": "bluesky-boot.web.domain.groups",
       "type": "java.util.Map<java.lang.String,io.github.luversof.boot.web.DomainProperties>",
       "sourceType": "io.github.luversof.boot.web.DomainGroupProperties"
@@ -493,19 +475,6 @@
       "name": "bluesky-boot.web.domain.parent",
       "type": "io.github.luversof.boot.web.DomainProperties",
       "sourceType": "io.github.luversof.boot.web.DomainModuleProperties"
-    },
-    {
-      "name": "bluesky-boot.web.domain.request-path",
-      "type": "java.lang.String",
-      "description": "Set the request root path <p>Default is \"\/\" (full)",
-      "sourceType": "io.github.luversof.boot.web.DomainProperties",
-      "defaultValue": "\/"
-    },
-    {
-      "name": "bluesky-boot.web.domain.static-paths",
-      "type": "java.util.List<java.lang.String>",
-      "description": "List of static paths (not redirect targets)",
-      "sourceType": "io.github.luversof.boot.web.DomainProperties"
     },
     {
       "name": "bluesky-boot.web.domain.web",
@@ -758,7 +727,25 @@
       "deprecated": true,
       "deprecation": {
         "level": "error",
-        "replacement": "bluesky-boot.web.domain.exclude-paths"
+        "reason": "Removed. The module is resolved only when module properties are read, so requests that do not use them are not affected."
+      }
+    },
+    {
+      "name": "bluesky-boot.web.domain.exclude-paths",
+      "type": "java.util.List<java.lang.String>",
+      "deprecated": true,
+      "deprecation": {
+        "level": "error",
+        "reason": "Removed. The module is resolved only when module properties are read, so requests that do not use them are not affected."
+      }
+    },
+    {
+      "name": "bluesky-boot.web.domain.forward-path",
+      "type": "java.lang.String",
+      "deprecated": true,
+      "deprecation": {
+        "level": "error",
+        "reason": "Removed. Nothing read this value."
       }
     },
     {
@@ -771,12 +758,30 @@
       }
     },
     {
+      "name": "bluesky-boot.web.domain.request-path",
+      "type": "java.lang.String",
+      "deprecated": true,
+      "deprecation": {
+        "level": "error",
+        "reason": "Removed. Nothing read this value."
+      }
+    },
+    {
       "name": "bluesky-boot.web.domain.static-path-list",
       "type": "java.util.List<java.lang.String>",
       "deprecated": true,
       "deprecation": {
         "level": "error",
-        "replacement": "bluesky-boot.web.domain.static-paths"
+        "reason": "Removed. Nothing read this value."
+      }
+    },
+    {
+      "name": "bluesky-boot.web.domain.static-paths",
+      "type": "java.util.List<java.lang.String>",
+      "deprecated": true,
+      "deprecation": {
+        "level": "error",
+        "reason": "Removed. Nothing read this value."
       }
     },
     {
