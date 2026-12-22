@@ -32,7 +32,8 @@ public class StaticResourceCacheAutoConfiguration {
       @Value("${server.servlet.session.cookie.name:SESSION}") String sessionCookieName) {
     var registration =
         new FilterRegistrationBean<>(new StaticResourceCacheFilter(sessionCookieName));
-    registration.addUrlPatterns("/main.css", "/favicon.ico", "/css/*", "/js/*", "/fonts/*");
+    registration.addUrlPatterns(
+        "/main.css", "/favicon.ico", "/css/*", "/js/*", "/fonts/*", "/webjars/*");
     // before the session and security filters
     registration.setOrder(Ordered.HIGHEST_PRECEDENCE);
     return registration;
