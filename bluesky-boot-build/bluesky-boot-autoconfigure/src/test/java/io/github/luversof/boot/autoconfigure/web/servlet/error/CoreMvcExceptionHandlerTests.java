@@ -64,8 +64,9 @@ class CoreMvcExceptionHandlerTests {
             "messageSourceAccessor", new MessageSourceAccessor(new StaticMessageSource()));
     context.refresh();
     ApplicationContextUtil.setApplicationContext(context);
+    // Spring Boot 의 DefaultErrorViewResolver 처럼 상태를 싣지 않는다
     ErrorViewResolver errorViewResolver =
-        (request, status, model) -> new ModelAndView(ERROR_VIEW, model, status);
+        (request, status, model) -> new ModelAndView(ERROR_VIEW, model);
     ExceptionUtil.setErrorViewResolverList(List.of(errorViewResolver));
 
     mockMvc =

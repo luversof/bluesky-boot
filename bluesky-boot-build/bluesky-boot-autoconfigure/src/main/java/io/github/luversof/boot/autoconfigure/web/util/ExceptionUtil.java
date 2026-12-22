@@ -65,6 +65,10 @@ public final class ExceptionUtil {
         ModelAndView modelAndView =
             resolver.resolveErrorView(httpServletRequest, status, problemDetail.getProperties());
         if (modelAndView != null) {
+          // DefaultErrorViewResolver 는 상태를 싣지 않아 오류 화면이 200 으로 나갔다(실측 2026-12-22: 없는 주소가 200)
+          if (modelAndView.getStatus() == null) {
+            modelAndView.setStatus(status);
+          }
           return modelAndView;
         }
       }
