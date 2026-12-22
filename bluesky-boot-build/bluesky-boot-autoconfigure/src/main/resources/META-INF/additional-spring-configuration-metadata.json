@@ -12,6 +12,12 @@
 			"defaultValue": false
 		},
 		{
+			"name": "bluesky-boot.web.static-resource-cache.enabled",
+			"type": "java.lang.Boolean",
+			"description": "Whether browsers may store /main.css, /favicon.ico, /css, /js and /fonts and revalidate them by ETag. Those files must be public because the session cookie is hidden from them.",
+			"defaultValue": false
+		},
+		{
 			"name": "bluesky-boot.datasource.enabled",
 			"type": "java.lang.Boolean",
 			"description": "Whether to enable the bluesky-boot routing DataSource auto-configuration.",

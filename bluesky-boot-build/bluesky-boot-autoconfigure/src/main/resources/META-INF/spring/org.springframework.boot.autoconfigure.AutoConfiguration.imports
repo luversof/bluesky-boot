@@ -9,5 +9,6 @@ io.github.luversof.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
 io.github.luversof.boot.autoconfigure.uuid.UuidGeneratorAutoConfiguration
 io.github.luversof.boot.autoconfigure.web.WebAutoConfiguration
 io.github.luversof.boot.autoconfigure.web.servlet.WebMvcAutoConfiguration
+io.github.luversof.boot.autoconfigure.web.servlet.StaticResourceCacheAutoConfiguration
 io.github.luversof.boot.autoconfigure.security.crypto.encrypt.TextEncryptAutoConfiguration
 io.github.luversof.cloud.autoconfigure.BlueskyRefreshEndpointAutoConfiguration
