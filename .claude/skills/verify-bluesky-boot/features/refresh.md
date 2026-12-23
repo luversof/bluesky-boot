@@ -1,11 +1,11 @@
 # Property refresh
 
-With `bluesky-boot.cloud.refresh.enabled=true` (off by default) and spring-cloud-context and actuator on the classpath, `POST /actuator/blueskyRefresh` reads the config again and updates the bluesky properties without a restart. It returns the keys that changed.
+With `bluesky-boot.cloud.refresh.enabled=true` (off by default) and spring-cloud-context and actuator on the classpath, `POST /actuator/blueskyRefresh` reads the config again and updates the bluesky properties without a restart. It returns the keys that changed. Only the module, group and parent properties are updated. Other beans keep their values, even when their key is in the answer.
 
 ## Sub-features
 
 - `refresh-changed` applies an edited value and drops the old one.
-- `refresh-removed` puts a removed key back to its default.
+- `refresh-removed` puts a removed key back to its default, or to the value of a lower-priority source.
 - `refresh-keys` returns the changed keys as a JSON array.
 - `refresh-off` answers 404 when the property is off.
 
@@ -24,4 +24,6 @@ Preconditions: baseline launch for `refresh`. `launch --bluesky-boot.cloud.refre
 ## Gotchas
 
 - An edit does nothing before the POST. The drive checks this too.
+- Switches such as `static-resource-cache.enabled`, `dev-check.enabled` and `resolve-type` need a restart.
+- A config that fails to load answers 500 and the properties keep their previous values. Fix the file and send the POST again.
 - Removing a key works only while its file still has another key. Seen 12-23: after the whole file was emptied or deleted, refresh returned `[]` and the old values stayed. Spring Cloud's `ConfigDataContextRefresher` replaces and adds property sources but never removes one.

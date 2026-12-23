@@ -55,4 +55,4 @@ To check a new behavior, add a `drive_<name>` function to `verify.sh` and a feat
 
 ## Not covered
 
-DataSource routing, JPA, htmx and TextEncryptor are not mapped yet. The consumer app has no DB. To add one of these, put the dependency in `app/pom.xml` and an in-memory DB (`hsqldb` is already managed by the parent) in `application.properties`.
+DataSource routing, JPA, htmx, TextEncryptor, the UUID generator and the HTTP client helpers (`BlueskyClientResponseErrorHandler`, `PageableHttpServiceArgumentResolver`) are not mapped yet. The consumer app has no DB. To add one of these, put the dependency in `app/pom.xml` and an in-memory DB (`hsqldb` is already managed by the parent) in `application.properties`.

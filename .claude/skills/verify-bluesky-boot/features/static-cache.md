@@ -8,7 +8,7 @@ With `bluesky-boot.web.static-resource-cache.enabled=true` (off by default), bro
 - `cache-revalidate` answers 304 for the same ETag and 200 with the body for another one.
 - `cache-ignores-date` ignores `If-Modified-Since`, because container images give every file the same old date.
 - `cache-off` sends neither header when the property is off.
-- Hiding the session cookie from these requests is covered by `StaticResourceCacheFilterTests` only.
+- The session cookie is hidden from these requests, so files under these paths must be public. This is covered by `StaticResourceCacheFilterTests` only.
 
 ## How to get to it (user POV)
 
@@ -18,7 +18,7 @@ With `bluesky-boot.web.static-resource-cache.enabled=true` (off by default), bro
 
 Preconditions: baseline launch for `static-cache`. `launch --bluesky-boot.web.static-resource-cache.enabled=false` for `static-cache-off`.
 
-- **On.** Run `verify.sh drive static-cache`. `/css/verify.css` answers 200 with `no-cache` and `W/"..."`, then 304 with that ETag, 200 with an old ETag, and 200 with only a future `If-Modified-Since`.
+- **On.** Run `verify.sh drive static-cache`. `/css/verify.css` answers 200 with `no-cache` and `W/"..."`, then 304 with that ETag, 200 with an old ETag, and 200 with only a future `If-Modified-Since`. `/webjars/none.js` is a 404 with `no-cache`, which shows that the filter covers `/webjars/*`. The other paths are not driven.
 - **Off.** Run `verify.sh drive static-cache-off`. `/css/verify.css` answers 200 without `ETag` and `Cache-Control`.
 - **Proof.** `transcript.txt` has the response headers of every request.
 

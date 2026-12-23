@@ -111,6 +111,10 @@ drive_locale() {
   expect_gamma "gamma header" en_US -H 'Accept-Language: en-US'
   expect_gamma "gamma cookie beats header" en_US -H 'Accept-Language: ko-KR' -b LOCALE=en-US
   expect_gamma "gamma disabled cookie" ko_KR -b LOCALE=fr-FR
+  expect_gamma "gamma header matches by language" en_US -H 'Accept-Language: en-GB'
+  expect_gamma "gamma cookie must match exactly" ko_KR -b LOCALE=en
+  expect_gamma "gamma header: highest q" en_US -H 'Accept-Language: fr-FR;q=0.5,en-US'
+  expect_gamma "gamma header: second choice is not tried" ko_KR -H 'Accept-Language: fr-FR,en-US;q=0.8'
 }
 expect_gamma() { # expect_gamma <label> <locale> [curl args...]
   local label="$1" locale="$2"; shift 2
@@ -131,6 +135,12 @@ drive_devcheck() {
   local messages='/_check/blueskyBoot/messageSource/messageSources?searchKeyword=verify_error'
   expect "devcheck messages status" "$(get alpha.verify.test "$messages")" '^200'
   expect "devcheck messages" "$(body alpha.verify.test "$messages")" '^\{"BlueskyException.beta.VERIFY_ERROR":"Beta error text"\}$'
+  local only_ko='/_check/blueskyBoot/messageSource/messageSources?searchKeyword=only.ko'
+  local english='/_check/blueskyBoot/messageSource/messageSourcesByLocale?locale=en-US&searchKeyword=verify'
+  get alpha.verify.test "$only_ko" >/dev/null
+  expect "devcheck messages follow the module locale" "$(body alpha.verify.test "$only_ko")" '^\{"verify.only.ko":"ko"\}$'
+  get alpha.verify.test "$english" >/dev/null
+  expect "devcheck messages of another locale" "$(body alpha.verify.test "$english")" '^\{"BlueskyException.beta.VERIFY_ERROR":"Beta error text"\}$'
 }
 drive_devcheck_off() { # needs: launch --bluesky-boot.dev-check.enabled=false
   expect "off: prefixed path" "$(get alpha.verify.test /_check/blueskyBoot/core/activeProfiles)" '^404'
@@ -158,6 +168,8 @@ drive_static_cache() {
   expect "same etag" "$(get alpha.verify.test /css/verify.css -H "If-None-Match: $etag")" '^304'
   expect "old etag" "$(get alpha.verify.test /css/verify.css -H 'If-None-Match: W/"old"')" '^200'
   expect "date alone is ignored" "$(get alpha.verify.test /css/verify.css -H 'If-Modified-Since: Fri, 01 Jan 2100 00:00:00 GMT')" '^200'
+  get alpha.verify.test /webjars/none.js >/dev/null # no webjar here, but the filter answers for the path
+  expect "webjars are covered" "$(headers alpha.verify.test /webjars/none.js | grep -i '^cache-control')" 'no-cache'
 }
 drive_static_cache_off() { # needs: launch --bluesky-boot.web.static-resource-cache.enabled=false
   expect "off: css status" "$(get alpha.verify.test /css/verify.css)" '^200'
