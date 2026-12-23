@@ -42,11 +42,13 @@ bluesky-boot.core.module-names=main,shop,admin
 |===
 | resolve-type | 기준
 
-| `DOMAIN` (기본) | 요청 host 가 `bluesky-boot.web.domain.modules.<모듈>` 의 `web-urls` · `mobile-web-urls` · `dev-domains` 중 하나와 같은 모듈. 같은 host 의 모듈이 여럿이면 URL 경로가 요청 경로에 가장 길게 맞는 모듈
-| `ADD_PATH_PATTERN` | 요청 경로가 `add-path-patterns` 에 맞는 모듈
-| `DOMAIN_ADD_PATH_PATTERN` | 도메인으로 먼저 거르고, 여럿이면 가장 긴 `add-path-patterns` 가 맞는 모듈
-| `MODULE_NAME_RESOLVER` | 앱이 직접 등록한 `ModuleNameResolver` bean (도메인을 쓰지 않는 API 서버 등)
+| `domain` (기본) | 요청 host 가 `bluesky-boot.web.domain.modules.<모듈>` 의 `web-urls` · `mobile-web-urls` · `dev-domains` 중 하나와 같은 모듈. 같은 host 의 모듈이 여럿이면 URL 경로가 요청 경로에 가장 길게 맞는 모듈
+| `add-path-pattern` | 가장 구체적인 `add-path-patterns` 가 요청 경로에 맞는 모듈(host 는 보지 않음)
+| `domain-add-path-pattern` | 도메인으로 먼저 거르고, 여럿이면 가장 구체적인 `add-path-patterns` 가 맞는 모듈
+| `module-name-resolver` | 앱이 직접 등록한 `ModuleNameResolver` bean (도메인을 쓰지 않는 API 서버 등)
 |===
+
+값은 표에 적은 대로 소문자와 하이픈으로 씁니다. `ADD_PATH_PATTERN` 처럼 쓰면 맞는 resolver 가 없어 앱이 시작하지 않습니다.
 
 [source,properties]
 ----
@@ -56,6 +58,7 @@ bluesky-boot.web.domain.modules.admin.web-urls=https://admin.com
 ----
 
 고른 모듈이 없으면 모듈 이름은 `null` 이고, 상위(parent) 설정을 씁니다.
+오류 화면(`/error`)과 비동기 재처리는 원래 요청에서 고른 모듈을 그대로 씁니다.
 
 == properties
 

@@ -96,6 +96,8 @@ drive_module_domain() {
   expect_module "unknown host" other null
   expect_module "path: /verify beats /" path '"shop"'
   expect_module "path: /ver is not a prefix of /verify" edge '"main"'
+  get path.verify.test /verify/send-error >/dev/null
+  expect "error dispatch keeps the module" "$(body path.verify.test /verify/send-error)" '"moduleName":"shop"'
 }
 expect_module() { # expect_module <label> <host prefix> <json value>
   get "$2.verify.test" /verify/context >/dev/null

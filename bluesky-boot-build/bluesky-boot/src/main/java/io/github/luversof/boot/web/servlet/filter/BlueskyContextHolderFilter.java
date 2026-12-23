@@ -5,6 +5,7 @@ import java.io.IOException;
 import org.springframework.core.annotation.Order;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import io.github.luversof.boot.context.BlueskyContext;
 import io.github.luversof.boot.context.BlueskyContextHolder;
 import io.github.luversof.boot.web.servlet.support.ModuleNameResolver;
 import jakarta.servlet.FilterChain;
@@ -20,6 +21,9 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 @Order(-104)
 public class BlueskyContextHolderFilter extends OncePerRequestFilter {
+
+  private static final String CONTEXT_ATTRIBUTE =
+      BlueskyContextHolderFilter.class.getName() + ".CONTEXT";
 
   private final ModuleNameResolver moduleNameResolver;
 
@@ -43,20 +47,30 @@ public class BlueskyContextHolderFilter extends OncePerRequestFilter {
       HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
       throws ServletException, IOException {
 
-    ModuleNameInfo moduleNameInfo = new ModuleNameInfo();
-    BlueskyContextHolder.setContext(() -> {
-      // resolve 결과가 null(= 상위 properties 사용)인 경우에도 캐싱하여 요청당 1회만 resolve 한다.
-      if (!moduleNameInfo.isResolved()) {
-        moduleNameInfo.setModuleName(moduleNameResolver.resolve(request));
-      }
-      return moduleNameInfo.getModuleName();
-    });
+    // 재처리 요청은 경로가 /error 등으로 바뀌어 있어, 첫 처리의 context(원래 요청으로 고른다)를 이어 쓴다.
+    var context = (BlueskyContext) request.getAttribute(CONTEXT_ATTRIBUTE);
+    if (context == null) {
+      context = createContext(request);
+      request.setAttribute(CONTEXT_ATTRIBUTE, context);
+    }
+    BlueskyContextHolder.setContext(context);
 
     try {
       filterChain.doFilter(request, response);
     } finally {
       BlueskyContextHolder.clearContext();
     }
+  }
+
+  private BlueskyContext createContext(HttpServletRequest request) {
+    ModuleNameInfo moduleNameInfo = new ModuleNameInfo();
+    return () -> {
+      // resolve 결과가 null(= 상위 properties 사용)인 경우에도 캐싱하여 요청당 1회만 resolve 한다.
+      if (!moduleNameInfo.isResolved()) {
+        moduleNameInfo.setModuleName(moduleNameResolver.resolve(request));
+      }
+      return moduleNameInfo.getModuleName();
+    };
   }
 
   public static class ModuleNameInfo {

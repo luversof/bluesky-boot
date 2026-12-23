@@ -19,13 +19,13 @@ Preconditions: baseline launch. `doctor` passes.
 
 - **Hosts and paths.** Run `verify.sh drive module-domain`. It sends `GET /verify/context` with these hosts under `.verify.test`: `alpha` and `m.alpha` give `"alpha"`, `beta` gives `"beta"`, `other` gives `null`, `path` gives `"shop"` (`/verify` beats `/`), `edge` gives `"main"` (`/ver` does not match `/verify`).
 - **Path patterns.** Run `verify.sh stop`, then `verify.sh launch --bluesky-boot.core.resolve-type=domain-add-path-pattern "--bluesky-boot.web.domain.modules.main.add-path-patterns=/**" "--bluesky-boot.web.domain.modules.shop.add-path-patterns=/verify/**"`, then `verify.sh get path.verify.test /verify/context`. The answer has `"moduleName":"shop"`, and `alpha.verify.test` still gives `"alpha"`. With `add-path-pattern` every host gives `"shop"`.
-- **Proof.** `result.txt` has 8 PASS lines under `== drive module-domain`. `transcript.txt` has every request.
+- **Proof.** `result.txt` has 9 PASS lines under `== drive module-domain`. `transcript.txt` has every request.
 
 ## Gotchas
 
 - The resolver compares `request.getServerName()`, which comes from the `Host` header. A plain curl to `127.0.0.1` resolves no module.
 - A host that is not configured is not an error. The request goes on with `moduleName` null, so assert on the name, not only on the status.
 - An app with exactly one module gets that module for every host. Test an unknown host with two or more modules.
-- The module is resolved once per dispatch, on the first read. An ERROR or ASYNC dispatch resolves it again. `NotSupportedBrowserInterceptor` reads module properties before every controller, so a controller request always resolves it.
+- The module is resolved once per request, on the first read. An ERROR or ASYNC dispatch keeps the module of the original path: `/verify/send-error` on `path.verify.test` shows `shop` in the answer of `/error`. `NotSupportedBrowserInterceptor` reads module properties before every controller, so a controller request always resolves it.
 - Write `resolve-type` in lower case with hyphens. `ADD_PATH_PATTERN` matches no resolver bean and the app does not start.
 - `bluesky-boot.web.domain.modules.<name>` alone does not declare a module. The startup log warns that its settings are ignored, and its host gives `null`. To check, launch with `--bluesky-boot.web.domain.modules.ghost.web=http://ghost.verify.test/`: `ghost` gives `null` and the other hosts work as before.
