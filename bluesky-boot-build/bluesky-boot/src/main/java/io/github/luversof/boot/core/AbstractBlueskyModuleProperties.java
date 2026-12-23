@@ -82,6 +82,8 @@ public abstract class AbstractBlueskyModuleProperties<P extends AbstractBlueskyP
                 "{}: module '{}' is not declared (bluesky-boot.core.module-names), its settings are ignored",
                 beanName,
                 moduleName));
+    // 남겨 두면 기본값이 채워지지 않은 모듈이 요청의 모듈을 찾는 대상에 끼어 다른 모듈의 요청까지 실패한다
+    getModules().keySet().retainAll(context.getModuleNames());
   }
 
   /** 모듈 이름 목록과 모듈별 ModuleInfo 는 {@link CoreModuleProperties} 가 등록한다. */

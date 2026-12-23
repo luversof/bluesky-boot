@@ -82,6 +82,9 @@ class ModuleGroupDeclarationTest {
           assertThat(output)
               .contains("module 'typo' is not declared")
               .contains("group 'nogroup' is not declared");
+          // 남겨 두면 host 로 모듈을 찾을 때 기본값이 없는 이 모듈에서 NPE 가 나 다른 모듈의 요청까지 실패한다
+          assertThat(context.getBean(DomainModuleProperties.class).getModules())
+              .containsOnlyKeys("alpha", "beta");
         });
   }
 

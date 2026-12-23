@@ -28,4 +28,4 @@ Preconditions: baseline launch. `doctor` passes.
 - An app with exactly one module gets that module for every host. Test an unknown host with two or more modules.
 - The module is resolved once per dispatch, on the first read. An ERROR or ASYNC dispatch resolves it again. `NotSupportedBrowserInterceptor` reads module properties before every controller, so a controller request always resolves it.
 - Write `resolve-type` in lower case with hyphens. `ADD_PATH_PATTERN` matches no resolver bean and the app does not start.
-- `bluesky-boot.web.domain.modules.<name>` alone does not declare a module. Seen 12-23: one undeclared module turned requests for all other hosts into 500 (`NullPointerException` while matching the host), although the startup log says "its settings are ignored". `doctor` then fails on `/verify/context`.
+- `bluesky-boot.web.domain.modules.<name>` alone does not declare a module. The startup log warns that its settings are ignored, and its host gives `null`. To check, launch with `--bluesky-boot.web.domain.modules.ghost.web=http://ghost.verify.test/`: `ghost` gives `null` and the other hosts work as before.
