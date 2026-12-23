@@ -1,12 +1,16 @@
 # Per-module locale
 
-Each module can declare its own `bluesky-boot.locale.modules.<name>.enabled-locales`. The first enabled locale becomes the module default. The request `Locale` that Spring MVC passes to controllers follows the resolved module.
+Each module can declare its own `bluesky-boot.locale.modules.<name>.enabled-locales`. The first enabled locale is the module default. A module without a list uses `bluesky-boot.locale.enabled-locales`, and without that the JVM locale. The request `Locale` that Spring MVC passes to controllers follows the resolved module.
+
+By default nothing reads the cookie or `Accept-Language`. An app turns that on in two steps. `bluesky-boot.web.locale.context-resolver.preset` (`basic` = cookie then header, `cookie`, `accept-header`) picks the handlers. `bluesky-boot.web.locale.resolve-handler.{cookie,accept-header}.set-representative-condition` lets a handler's answer count.
 
 ## Sub-features
 
 - `locale-module-default` gives each module its own locale.
-- `locale-ignores-unsupported-header` keeps the module locale when `Accept-Language` asks for a locale the module does not enable.
-- `locale-cookie` / `locale-accept-header` handler chains through `bluesky-boot.web.locale.resolve-handler`. Not driven yet.
+- `locale-single` keeps the only enabled locale, whatever the request asks for.
+- `locale-accept-header` picks the requested locale when the module enables it, else the module default.
+- `locale-cookie` picks the locale in the cookie named by `bluesky-boot.web.cookie.name`, before the header.
+- Writing the cookie, the `external-cookie` handler and `pre-locale-resolve-info-condition` are not driven yet.
 
 ## How to get to it (user POV)
 
@@ -14,13 +18,14 @@ Each module can declare its own `bluesky-boot.locale.modules.<name>.enabled-loca
 
 ## Driving it with verify.sh
 
-Preconditions: baseline launch. `doctor` passes.
+Preconditions: baseline launch. `doctor` passes. Run `verify.sh drive locale`.
 
-- **alpha stays Korean.** Run `verify.sh drive locale`. A request with `Host: alpha.verify.test` and `Accept-Language: en-US` returns `"locale":"ko_KR"`.
-- **beta stays English.** The same run sends `Host: beta.verify.test` and `Accept-Language: ko-KR`, and gets `"locale":"en_US"`.
-- **Proof.** `result.txt` has 2 PASS lines under `== drive locale`.
+- **One locale.** `alpha` (`ko_KR`) and `beta` (`en_US`) keep their locale although `Accept-Language` asks for the other one.
+- **Two locales.** `gamma` enables `ko_KR,en_US` with preset `basic`. No header gives `ko_KR`. `Accept-Language: en-US` gives `en_US`. Cookie `LOCALE=en-US` beats `Accept-Language: ko-KR`. A disabled locale (`fr-FR`) in the header or cookie gives `ko_KR`.
+- **Proof.** `result.txt` has 7 PASS lines under `== drive locale`.
 
 ## Gotchas
 
-- An unknown host still gets the parent default `ko_KR`, so `ko_KR` alone does not prove module resolution worked. Use the beta case.
+- `launch` starts the JVM with a French locale. `fr_FR` in an answer means no configured locale applied, as on an unknown host.
+- Only the first `Accept-Language` entry is tried. From source, not driven: `fr-FR,en-US;q=0.8` gives the module default.
 - The dev-check map shows the bound locales as `en-US` (language tag), while `/verify/context` shows `en_US` (`Locale.toString()`).
